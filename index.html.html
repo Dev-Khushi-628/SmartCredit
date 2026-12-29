@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCredit – AI-Powered Loan Eligibility &amp; Financial Health Platform</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0F172A',
+            electric: '#2563EB',
+            ai: '#7C3AED',
+            insight: '#06B6D4',
+            approved: '#10B981',
+            amberc: '#F59E0B',
+            coral: '#F43F5E',
+            cream: '#FFFBEB',
+            lavender: '#F5F3FF',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js & Lucide Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #0F172A; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* Smooth view transitions */
+    .view-section { animation: viewIn 0.28s ease-out; }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animated Sound Waves */
+    .sound-wave { display: inline-flex; align-items: center; gap: 3px; height: 22px; }
+    .sound-wave span {
+      display: block; width: 3.5px; border-radius: 999px;
+      background: linear-gradient(to top, #2563EB, #EC4899);
+      animation: wavePulse 1.05s ease-in-out infinite;
+    }
+    .sound-wave span:nth-child(1) { height: 7px; animation-delay: 0.0s; }
+    .sound-wave span:nth-child(2) { height: 15px; animation-delay: 0.12s; }
+    .sound-wave span:nth-child(3) { height: 21px; animation-delay: 0.24s; }
+    .sound-wave span:nth-child(4) { height: 13px; animation-delay: 0.36s; }
+    .sound-wave span:nth-child(5) { height: 19px; animation-delay: 0.48s; }
+    .sound-wave span:nth-child(6) { height: 9px; animation-delay: 0.6s; }
+    .sound-wave.paused span { animation: none; height: 5px !important; opacity: 0.45; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
+      50% { transform: scaleY(1.1); opacity: 1; }
+    }
+
+    /* Buddy floating ring */
+    .buddy-ring {
+      animation: ringPulse 2.4s ease-out infinite;
+    }
+    @keyframes ringPulse {
+      0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45); }
+      70% { box-shadow: 0 0 0 16px rgba(124, 58, 237, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
+    }
+
+    /* Live subtitle bar */
+    #subtitleBar { transition: transform 0.25s ease, opacity 0.25s ease; }
+
+    /* Sortable table headers */
+    .sortable-th { cursor: pointer; user-select: none; }
+    .sortable-th:hover { background-color: #E2E8F0; }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .view-section, .sound-wave span, .buddy-ring { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       STICKY HEADER & MULTI-PAGE NAVIGATION
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-electric via-ai to-pink-500 flex items-center justify-center text-white shadow-md">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="font-display font-extrabold text-lg text-navy tracking-tight">Smart<span class="text-electric">Credit</span></span>
+          <span class="block text-[10px] font-semibold text-slate-500 -mt-0.5">Smarter Credit Decisions</span>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1" id="desktopNav">
+        <button data-nav="home" onclick="navigate('home')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">Home</button>
+        <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">Dashboard</button>
+        <button data-nav="apply" onclick="navigate('apply')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">Check Eligibility</button>
+        <button data-nav="whatif" onclick="navigate('whatif')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">What-If</button>
+        <button data-nav="health" onclick="navigate('health')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">Health &amp; Docs</button>
+        <button data-nav="banks" onclick="navigate('banks')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">Banks</button>
+        <button data-nav="dataset" onclick="navigate('dataset')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">Dataset Explorer</button>
+        <button data-nav="ailab" onclick="navigate('ailab')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">AI Lab</button>
+        <button data-nav="backend" onclick="navigate('backend')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold">Python &amp; Staff</button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="autoVoiceBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Click anywhere to enable voice
+        </span>
+        <button onclick="toggleGlobalMute()" id="globalMuteBtn" title="Mute / Unmute All Sounds" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button onclick="openVoiceSettings()" title="Voice Accessibility Settings" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden w-9 h-9 rounded-full bg-navy text-white flex items-center justify-center">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileNav" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 grid grid-cols-2 gap-2">
+      <button onclick="navigate('home');toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-left">Home</button>
+      <button onclick="navigate('dashboard');toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-left">Dashboard</button>
+      <button onclick="navigate('apply');toggleMobileMenu()" class="p-2.5 rounded-xl bg-blue-50 text-electric text-sm font-bold text-left">Check Eligibility</button>
+      <button onclick="navigate('whatif');toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-left">What-If Simulator</button>
+      <button onclick="navigate('health');toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-left">Health &amp; Docs</button>
+      <button onclick="navigate('banks');toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-left">Nearby Banks</button>
+      <button onclick="navigate('dataset');toggleMobileMenu()" class="p-2.5 rounded-xl bg-cyan-50 text-insight text-sm font-bold text-left">Dataset Explorer</button>
+      <button onclick="navigate('ailab');toggleMobileMenu()" class="p-2.5 rounded-xl bg-lavender text-ai text-sm font-semibold text-left">AI Lab (Units 1–4)</button>
+      <button onclick="navigate('backend');toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-left col-span-2">Python &amp; Staff</button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN MULTI-PAGE CONTAINER
+       ========================================================= -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view-section">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-br from-navy via-[#1E293B] to-[#312E81] text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-cyan-200 text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Powered by SmartCredit Python Rules &amp; Voice AI
+            </span>
+            <h1 class="font-display text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+              Smarter Credit Decisions,<br />
+              <span class="bg-gradient-to-r from-cyan-300 via-blue-300 to-pink-300 bg-clip-text text-transparent">Brighter Financial Futures.</span>
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+              Check your personal loan eligibility in minutes using transparent rules, explore your real FOIR and EMI, hear step-by-step female voice guidance, and find nearby banks in Pune &amp; Pimpri-Chinchwad.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button onclick="navigate('apply')" class="px-6 py-3.5 rounded-xl bg-electric hover:bg-blue-600 text-white font-bold shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
+                <i data-lucide="rocket" class="w-4 h-4"></i> Check Loan Eligibility
+              </button>
+              <button onclick="navigate('dataset')" class="px-6 py-3.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-300/40 text-cyan-100 font-semibold transition flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4"></i> Dataset Explorer &amp; ML Lab
+              </button>
+              <button onclick="navigate('whatif')" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold transition flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4"></i> What-If Simulator
+              </button>
+            </div>
+            <p class="text-xs text-cyan-200/90 italic">"Every financial journey starts with one small step. Your dreams matter — let's explore your options responsibly."</p>
+            <div class="grid grid-cols-3 gap-4 pt-4 max-w-lg">
+              <div class="bg-white/10 rounded-2xl p-3.5 border border-white/10">
+                <div class="font-display font-extrabold text-xl text-cyan-300">₹50K–25L</div>
+                <div class="text-[11px] text-slate-300">Loan Amount Range</div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-3.5 border border-white/10">
+                <div class="font-display font-extrabold text-xl text-emerald-300">650+</div>
+                <div class="text-[11px] text-slate-300">Minimum CIBIL Score</div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-3.5 border border-white/10">
+                <div class="font-display font-extrabold text-xl text-pink-300">≤ 50%</div>
+                <div class="text-[11px] text-slate-300">Healthy FOIR Cap</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 relative">
+            <div class="rounded-3xl overflow-hidden shadow-2xl border border-white/20 bg-slate-800 aspect-[4/3]">
+              <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80"
+                   alt="Indian professionals discussing personal financial planning"
+                   class="w-full h-full object-cover"
+                   onerror="imgFallback(this,'Smart Financial Planning','from-electric to-ai')" />
+            </div>
+            <div class="absolute -bottom-4 -left-4 bg-white text-navy rounded-2xl p-3.5 shadow-xl border border-slate-100 hidden sm:flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-approved flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold">Instant Transparent Rules</div>
+                <div class="text-[11px] text-slate-500">Exact loancheck.py engine</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 Real-Life Indian Financial Storytelling Scenarios -->
+      <div class="bg-cream py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-ai bg-lavender px-3 py-1 rounded-full">Real-Life Financial Stories</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-navy mt-3">Built for Everyday Indian Journeys</h2>
+            <p class="text-slate-600 mt-2">Don't worry, we'll guide you through the process. Take your time — there's no hurry.</p>
+          </div>
+
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <article class="bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-xl transition group">
+              <div class="h-48 relative overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80" alt="Young professional planning first home" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="imgFallback(this,'First Home Planning','from-blue-600 to-indigo-600')" />
+                <span class="absolute bottom-2 right-2 bg-black/55 text-white text-[10px] px-2 py-0.5 rounded-full">Unsplash</span>
+              </div>
+              <div class="p-5">
+                <span class="text-xs font-bold text-electric uppercase">Story 1 · First Home</span>
+                <h3 class="font-bold text-lg text-navy mt-1">Young Professional Buying First Home</h3>
+                <p class="text-sm text-slate-600 mt-2">Planning a down payment in Pune or Mumbai while keeping monthly EMIs comfortable and stress-free.</p>
+              </div>
+            </article>
+
+            <article class="bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-xl transition group">
+              <div class="h-48 relative overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80" alt="Salaried employee calculating monthly EMI" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="imgFallback(this,'Monthly EMI Check','from-cyan-600 to-blue-600')" />
+                <span class="absolute bottom-2 right-2 bg-black/55 text-white text-[10px] px-2 py-0.5 rounded-full">Unsplash</span>
+              </div>
+              <div class="p-5">
+                <span class="text-xs font-bold text-insight uppercase">Story 2 · Salaried</span>
+                <h3 class="font-bold text-lg text-navy mt-1">Salaried Employee Calculating EMIs</h3>
+                <p class="text-sm text-slate-600 mt-2">Balancing rent, family expenses, and existing EMIs so total debt stays below the 50% FOIR limit.</p>
+              </div>
+            </article>
+
+            <article class="bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-xl transition group">
+              <div class="h-48 relative overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&q=80" alt="Small business owner seeking working capital" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="imgFallback(this,'Small Business Support','from-purple-600 to-pink-600')" />
+                <span class="absolute bottom-2 right-2 bg-black/55 text-white text-[10px] px-2 py-0.5 rounded-full">Unsplash</span>
+              </div>
+              <div class="p-5">
+                <span class="text-xs font-bold text-ai uppercase">Story 3 · Small Business</span>
+                <h3 class="font-bold text-lg text-navy mt-1">Small Business Owner Growth</h3>
+                <p class="text-sm text-slate-600 mt-2">Self-employed entrepreneurs comparing 24, 36, and 60-month tenures to manage inventory cashflow.</p>
+              </div>
+            </article>
+
+            <article class="bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-xl transition group">
+              <div class="h-48 relative overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=80" alt="Family planning important financial decision" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="imgFallback(this,'Family Planning','from-emerald-600 to-teal-600')" />
+                <span class="absolute bottom-2 right-2 bg-black/55 text-white text-[10px] px-2 py-0.5 rounded-full">Unsplash</span>
+              </div>
+              <div class="p-5">
+                <span class="text-xs font-bold text-approved uppercase">Story 4 · Family</span>
+                <h3 class="font-bold text-lg text-navy mt-1">Family Milestone Planning</h3>
+                <p class="text-sm text-slate-600 mt-2">Preparing responsibly for higher education, weddings, or medical needs with full clarity.</p>
+              </div>
+            </article>
+
+            <article class="bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-xl transition group">
+              <div class="h-48 relative overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80" alt="Person reviewing CIBIL score and rejection reasons" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="imgFallback(this,'CIBIL Clarity','from-rose-500 to-orange-500')" />
+                <span class="absolute bottom-2 right-2 bg-black/55 text-white text-[10px] px-2 py-0.5 rounded-full">Unsplash</span>
+              </div>
+              <div class="p-5">
+                <span class="text-xs font-bold text-coral uppercase">Story 5 · CIBIL Clarity</span>
+                <h3 class="font-bold text-lg text-navy mt-1">Confused About CIBIL &amp; Rejections</h3>
+                <p class="text-sm text-slate-600 mt-2">Every result is an opportunity to understand your finances better — get friendly, actionable feedback.</p>
+              </div>
+            </article>
+
+            <article class="bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-xl transition group">
+              <div class="h-48 relative overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=800&q=80" alt="Customer visiting a bank branch after checking eligibility" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="imgFallback(this,'Bank Branch Visit','from-blue-600 to-cyan-600')" />
+                <span class="absolute bottom-2 right-2 bg-black/55 text-white text-[10px] px-2 py-0.5 rounded-full">Unsplash</span>
+              </div>
+              <div class="p-5">
+                <span class="text-xs font-bold text-electric uppercase">Story 6 · Bank Visit</span>
+                <h3 class="font-bold text-lg text-navy mt-1">Confident Bank Branch Visit</h3>
+                <p class="text-sm text-slate-600 mt-2">Walk into a nearby branch with your documents ready and your preliminary report in hand.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="mt-8 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 rounded-3xl overflow-hidden shadow-xl grid md:grid-cols-12 items-center text-white">
+            <div class="md:col-span-7 p-8 sm:p-10 space-y-4">
+              <span class="inline-block text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Story 7 · Celebration Moment</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-extrabold">Receiving a Positive Loan Assessment Result</h3>
+              <p class="text-emerald-50 text-sm sm:text-base leading-relaxed">
+                When your application passes every LoanCheck eligibility rule, celebrate the milestone with a personalized report, EMI schedule, and direct path to nearby banks.
+              </p>
+              <button onclick="navigate('apply')" class="px-6 py-3 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 transition shadow">
+                Start My Assessment →
+              </button>
+            </div>
+            <div class="md:col-span-5 h-60 md:h-full">
+              <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=800&q=80" alt="Happy customer shaking hands after positive loan assessment" loading="lazy" class="w-full h-full object-cover" onerror="imgFallback(this,'Positive Assessment','from-emerald-500 to-cyan-500')" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="bg-gradient-to-r from-electric via-ai to-pink-500 rounded-3xl p-8 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-lg">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-white/80">Your Financial Hub</p>
+            <h2 class="font-display text-3xl font-extrabold mt-1">Welcome Back! Let's Understand Your Finances Together.</h2>
+            <p class="text-white/90 text-sm mt-2 max-w-xl">Track your saved LoanCheck applications, monitor your loan health score, and explore safer EMI plans.</p>
+          </div>
+          <button onclick="navigate('apply')" class="px-6 py-3 rounded-xl bg-white text-navy font-bold shadow hover:bg-slate-50 transition shrink-0">
+            + New Eligibility Check
+          </button>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">Applications Checked</div>
+            <div id="dashTotalApps" class="font-display text-3xl font-extrabold text-navy mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">Eligible Results</div>
+            <div id="dashApprovedApps" class="font-display text-3xl font-extrabold text-approved mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">Avg. Health / FOIR Cap</div>
+            <div class="font-display text-3xl font-extrabold text-electric mt-1">50%</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">Min. Interest Band</div>
+            <div class="font-display text-3xl font-extrabold text-ai mt-1">11.0%</div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-navy mb-4">Interest Rate Bands (loancheck.py)</h3>
+            <div class="h-64"><canvas id="dashRateChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm overflow-x-auto">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-navy">Recent Applications (Saved Locally)</h3>
+              <button onclick="clearHistory()" class="text-xs text-coral font-semibold hover:underline">Clear History</button>
+            </div>
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs uppercase text-slate-500 bg-slate-50">
+                <tr>
+                  <th class="p-3 rounded-l-lg">App ID</th>
+                  <th class="p-3">Applicant</th>
+                  <th class="p-3">Loan</th>
+                  <th class="p-3">FOIR</th>
+                  <th class="p-3 rounded-r-lg">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashHistoryBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 10-STEP WIZARD ==================== -->
+    <section id="view-apply" class="view-section hidden py-10">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <div class="mb-6">
+          <div class="flex justify-between text-xs font-bold text-slate-600 mb-2">
+            <span id="stepLabel">Step 1 of 10: Welcome</span>
+            <span id="stepPercent" class="text-electric">10%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="stepBar" class="h-full bg-gradient-to-r from-electric via-ai to-pink-500 rounded-full transition-all duration-300" style="width:10%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/80">
+          <div class="wizard-step" data-step="1">
+            <span class="text-xs font-bold uppercase text-ai bg-lavender px-3 py-1 rounded-full">Step 1 · Welcome</span>
+            <h2 class="font-display text-2xl font-extrabold text-navy mt-3">Let's Check Your Loan Eligibility</h2>
+            <p class="text-slate-600 mt-2">Take your time! LoanBuddy will guide you step-by-step using the exact <strong>loancheck.py</strong> rules. Preliminary results are transparent and instant.</p>
+            <div class="grid sm:grid-cols-3 gap-3 mt-6 text-xs">
+              <div class="p-3.5 rounded-2xl bg-blue-50 text-blue-900 font-semibold">Age: 21 – 60 years</div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50 text-emerald-900 font-semibold">Income: ≥ ₹25,000/mo</div>
+              <div class="p-3.5 rounded-2xl bg-purple-50 text-purple-900 font-semibold">CIBIL: ≥ 650 (FOIR ≤ 50%)</div>
+            </div>
+          </div>
+
+          <div class="wizard-step hidden" data-step="2">
+            <h2 class="font-display text-2xl font-extrabold text-navy">Personal Details</h2>
+            <p class="text-sm text-slate-500 mt-1">Used for your application ID and age eligibility check (21–60).</p>
+            <div class="grid sm:grid-cols-2 gap-4 mt-6">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Full Name</label>
+                <input id="inpName" type="text" placeholder="e.g., Aarav Sharma" value="Aarav Sharma" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-electric outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Age (Years)</label>
+                <input id="inpAge" type="number" min="18" max="75" value="29" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-electric outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step hidden" data-step="3">
+            <h2 class="font-display text-2xl font-extrabold text-navy">Employment Type</h2>
+            <p class="text-sm text-slate-500 mt-1">Choose the option that best describes your income source.</p>
+            <div class="grid sm:grid-cols-2 gap-4 mt-6">
+              <label class="cursor-pointer border-2 border-electric bg-blue-50/50 rounded-2xl p-5 flex items-center gap-3">
+                <input type="radio" name="empType" value="salaried" checked class="accent-electric w-4 h-4" />
+                <div>
+                  <div class="font-bold text-navy">Salaried</div>
+                  <div class="text-xs text-slate-500">Monthly salary from employer</div>
+                </div>
+              </label>
+              <label class="cursor-pointer border-2 border-slate-200 hover:border-ai rounded-2xl p-5 flex items-center gap-3">
+                <input type="radio" name="empType" value="self-employed" class="accent-ai w-4 h-4" />
+                <div>
+                  <div class="font-bold text-navy">Self-Employed</div>
+                  <div class="text-xs text-slate-500">Business owner or freelancer</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="wizard-step hidden" data-step="4">
+            <h2 class="font-display text-2xl font-extrabold text-navy">Monthly Income (₹)</h2>
+            <p class="text-sm text-slate-500 mt-1">Minimum required income is <strong>₹25,000</strong> per month.</p>
+            <div class="mt-6">
+              <input id="inpIncome" type="number" min="0" step="1000" value="65000" class="w-full px-4 py-3.5 text-lg font-bold rounded-xl border border-slate-300 focus:ring-2 focus:ring-electric outline-none" />
+            </div>
+          </div>
+
+          <div class="wizard-step hidden" data-step="5">
+            <h2 class="font-display text-2xl font-extrabold text-navy">CIBIL Credit Score</h2>
+            <p class="text-sm text-slate-500 mt-1">Between 300 and 900. Band rates: Excellent (750+): 11% · Good (700–749): 13.5% · Fair (650–699): 16%.</p>
+            <div class="mt-6 space-y-3">
+              <input id="inpCibil" type="number" min="300" max="900" value="760" class="w-full px-4 py-3.5 text-lg font-bold rounded-xl border border-slate-300 focus:ring-2 focus:ring-ai outline-none" />
+              <div class="flex flex-wrap gap-2 text-xs">
+                <button onclick="document.getElementById('inpCibil').value=780" class="px-3 py-1.5 rounded-full bg-emerald-50 text-approved font-semibold">780 (Excellent)</button>
+                <button onclick="document.getElementById('inpCibil').value=720" class="px-3 py-1.5 rounded-full bg-blue-50 text-electric font-semibold">720 (Good)</button>
+                <button onclick="document.getElementById('inpCibil').value=675" class="px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 font-semibold">675 (Fair)</button>
+                <button onclick="document.getElementById('inpCibil').value=600" class="px-3 py-1.5 rounded-full bg-rose-50 text-coral font-semibold">600 (Poor)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step hidden" data-step="6">
+            <h2 class="font-display text-2xl font-extrabold text-navy">Existing Monthly EMIs (₹)</h2>
+            <p class="text-sm text-slate-500 mt-1">Enter total monthly commitments from any active loans (0 if none).</p>
+            <div class="mt-6">
+              <input id="inpExistingEmi" type="number" min="0" step="500" value="8000" class="w-full px-4 py-3.5 text-lg font-bold rounded-xl border border-slate-300 focus:ring-2 focus:ring-electric outline-none" />
+            </div>
+          </div>
+
+          <div class="wizard-step hidden" data-step="7">
+            <h2 class="font-display text-2xl font-extrabold text-navy">Loan Amount &amp; Tenure</h2>
+            <p class="text-sm text-slate-500 mt-1">Amount between <strong>₹50,000</strong> and <strong>₹25,00,000</strong>. Allowed tenures: 12, 24, 36, 48, 60 months.</p>
+            <div class="grid sm:grid-cols-2 gap-4 mt-6">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Requested Loan Amount (₹)</label>
+                <input id="inpLoan" type="number" min="50000" max="2500000" step="10000" value="400000" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-bold focus:ring-2 focus:ring-electric outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Repayment Tenure (Months)</label>
+                <select id="inpTenure" onchange="speakGuide('J')" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-bold focus:ring-2 focus:ring-electric outline-none bg-white">
+                  <option value="12">12 Months (1 Year)</option>
+                  <option value="24">24 Months (2 Years)</option>
+                  <option value="36" selected>36 Months (3 Years)</option>
+                  <option value="48">48 Months (4 Years)</option>
+                  <option value="60">60 Months (5 Years)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-step hidden" data-step="8">
+            <h2 class="font-display text-2xl font-extrabold text-navy">Review Your Application</h2>
+            <p class="text-sm text-slate-500 mt-1">Double-check your details before running the eligibility engine.</p>
+            <div id="reviewSummary" class="mt-5 grid sm:grid-cols-2 gap-3 text-sm"></div>
+          </div>
+
+          <div class="wizard-step hidden py-10 text-center" data-step="9">
+            <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-electric to-ai flex items-center justify-center text-white mb-4 animate-pulse">
+              <i data-lucide="cpu" class="w-10 h-10"></i>
+            </div>
+            <h2 class="font-display text-2xl font-extrabold text-navy">Analysing Your Application…</h2>
+            <p class="text-sm text-slate-500 mt-2">Running <code>check_eligibility()</code>, calculating EMI, FOIR, and credit band.</p>
+          </div>
+
+          <div class="wizard-step hidden" data-step="10">
+            <div id="resultContent"></div>
+          </div>
+
+          <div id="wizardControls" class="flex justify-between items-center mt-8 pt-5 border-t border-slate-100">
+            <button id="btnPrev" onclick="prevStep()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+              ← Back
+            </button>
+            <button id="btnNext" onclick="nextStep()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-electric to-ai hover:opacity-95 text-white font-bold text-sm shadow transition">
+              Next Step →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: WHAT-IF SIMULATOR ==================== -->
+    <section id="view-whatif" class="view-section hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase text-insight bg-cyan-50 px-3 py-1 rounded-full">Interactive Lab</span>
+          <h2 class="font-display text-3xl font-extrabold text-navy mt-2">What-If Loan Simulator</h2>
+          <p class="text-slate-600 text-sm mt-1">Slide the values to see live EMI, FOIR, and eligibility changes powered by <code>loancheck.py</code> logic.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1"><span>Monthly Income</span><span id="wiIncomeVal" class="text-electric">₹65,000</span></div>
+              <input id="wiIncome" type="range" min="15000" max="300000" step="5000" value="65000" oninput="updateWhatIf()" class="w-full accent-electric" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1"><span>CIBIL Score</span><span id="wiCibilVal" class="text-ai">760</span></div>
+              <input id="wiCibil" type="range" min="300" max="900" step="5" value="760" oninput="updateWhatIf()" class="w-full accent-ai" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1"><span>Existing EMIs</span><span id="wiEmiVal" class="text-amber-600">₹8,000</span></div>
+              <input id="wiEmi" type="range" min="0" max="100000" step="1000" value="8000" oninput="updateWhatIf()" class="w-full accent-amber-500" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1"><span>Loan Amount</span><span id="wiLoanVal" class="text-navy">₹4,00,000</span></div>
+              <input id="wiLoan" type="range" min="50000" max="2500000" step="25000" value="400000" oninput="updateWhatIf()" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-1"><span>Tenure (Months)</span><span id="wiTenureVal" class="text-insight">36 mo</span></div>
+              <input id="wiTenure" type="range" min="12" max="60" step="12" value="36" oninput="updateWhatIf()" class="w-full accent-cyan-500" />
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+            <div id="wiStatusBadge" class="p-4 rounded-2xl text-center font-bold text-sm"></div>
+            <div class="h-56"><canvas id="wiChart"></canvas></div>
+            <div class="grid grid-cols-2 gap-3 text-center text-xs">
+              <div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">Monthly EMI</div><div id="wiOutEmi" class="font-bold text-base text-navy">₹0</div></div>
+              <div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">FOIR</div><div id="wiOutFoir" class="font-bold text-base text-navy">0%</div></div>
+              <div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">Interest Rate</div><div id="wiOutRate" class="font-bold text-base text-navy">0%</div></div>
+              <div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">Max Eligible</div><div id="wiOutMax" class="font-bold text-base text-navy">₹0</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: HEALTH SCORE & DOCUMENTS ==================== -->
+    <section id="view-health" class="view-section hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div>
+          <span class="text-xs font-bold uppercase text-approved bg-emerald-50 px-3 py-1 rounded-full">Preparedness</span>
+          <h2 class="font-display text-3xl font-extrabold text-navy mt-2">Loan Health Score &amp; Document Checklist</h2>
+          <p class="text-slate-600 text-sm mt-1">You're making progress! Get your documents ready before visiting a bank branch.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-gradient-to-br from-navy to-indigo-950 text-white rounded-3xl p-7 shadow-lg space-y-4">
+            <h3 class="font-display text-xl font-bold">Typical Loan Health Breakdown</h3>
+            <p class="text-xs text-slate-300">Illustrative weighting showing what lenders generally evaluate.</p>
+            <div class="space-y-3 pt-2 text-sm">
+              <div><div class="flex justify-between mb-1"><span>CIBIL Credit Score</span><span>35%</span></div><div class="h-2 bg-white/15 rounded-full"><div class="h-2 bg-emerald-400 rounded-full" style="width:35%"></div></div></div>
+              <div><div class="flex justify-between mb-1"><span>FOIR / Debt Burden</span><span>30%</span></div><div class="h-2 bg-white/15 rounded-full"><div class="h-2 bg-cyan-400 rounded-full" style="width:30%"></div></div></div>
+              <div><div class="flex justify-between mb-1"><span>Monthly Income Stability</span><span>20%</span></div><div class="h-2 bg-white/15 rounded-full"><div class="h-2 bg-purple-400 rounded-full" style="width:20%"></div></div></div>
+              <div><div class="flex justify-between mb-1"><span>Age &amp; Tenure Fit</span><span>15%</span></div><div class="h-2 bg-white/15 rounded-full"><div class="h-2 bg-pink-400 rounded-full" style="width:15%"></div></div></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex gap-2">
+                <button onclick="switchDocTab('salaried')" id="docTabSal" class="px-4 py-2 rounded-xl text-xs font-bold bg-electric text-white">Salaried</button>
+                <button onclick="switchDocTab('self')" id="docTabSelf" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Self-Employed</button>
+              </div>
+              <span id="docProgressText" class="text-xs font-bold text-approved">0% Ready</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full mb-5 overflow-hidden">
+              <div id="docProgressBar" class="h-full bg-approved transition-all" style="width:0%"></div>
+            </div>
+            <div id="docChecklist" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: NEARBY BANK FINDER ==================== -->
+    <section id="view-banks" class="view-section hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-electric bg-blue-50 px-3 py-1 rounded-full">Alandi · PCMC · Pune</span>
+            <h2 class="font-display text-3xl font-extrabold text-navy mt-2">Nearby Bank Branches</h2>
+            <p class="text-slate-600 text-sm mt-1">Explore branches to enquire about personal loan products and final terms.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="bankSearch" oninput="renderBanks()" type="text" placeholder="Search bank or area…" class="px-4 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-electric" />
+          </div>
+        </div>
+        <div id="bankGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 9: LOAN DATASET EXPLORER & AI/ML LAB ==================== -->
+    <section id="view-dataset" class="view-section hidden py-10 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+        <!-- Header & Source Integrity Banner -->
+        <div class="bg-gradient-to-br from-navy via-[#1E293B] to-[#312E81] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 text-xs font-bold">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i> Loan Approval &amp; Rejection Dataset Module
+              </span>
+              <h2 class="font-display text-3xl font-extrabold">Loan Dataset Explorer &amp; AI/ML Lab</h2>
+              <p class="text-slate-300 text-sm max-w-2xl">
+                Explore historical loan approval patterns, visualize key distributions with real-time Chart.js analytics, and train <strong>4 real in-browser Machine Learning models</strong> without hardcoded accuracy scores.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-electric hover:bg-blue-600 text-white text-xs font-bold shadow flex items-center gap-2 transition">
+                <i data-lucide="upload" class="w-4 h-4"></i> Load Your Own CSV (Kaggle train.csv)
+                <input id="csvUploadInput" type="file" accept=".csv" class="hidden" onchange="handleCsvUpload(event)" />
+              </label>
+              <button onclick="resetToEmbeddedDataset()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition">
+                Reset Demo CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 pt-2 text-xs">
+            <div class="p-4 rounded-2xl bg-white/10 border border-white/15 space-y-1">
+              <div class="font-bold text-cyan-300">Public Dataset Inspiration &amp; Licence</div>
+              <p class="text-slate-200 leading-relaxed">
+                Schema modelled after the <strong>Kaggle Loan Prediction Problem Dataset</strong> (CC0 / Public Domain, ~614 records) and the <strong>UCI Credit Approval Dataset</strong> (CC BY 4.0). You can download <code>train.csv</code> from Kaggle and upload it above for full real-time recalculation.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/30 space-y-1">
+              <div class="font-bold text-amber-300">Data Transparency Notice</div>
+              <p id="datasetSourceNotice" class="text-amber-100 leading-relaxed">
+                Currently loaded: <strong>Embedded 60-record anonymized/synthetic demonstration CSV subset</strong> matching the Kaggle Loan Prediction schema. Sensitive attributes (Gender, Religion, Caste, PII) are strictly excluded from all ML training and decisions.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Total Records</div>
+            <div id="dsKpiTotal" class="font-display text-2xl font-extrabold text-navy mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Approved (Y)</div>
+            <div id="dsKpiApproved" class="font-display text-2xl font-extrabold text-approved mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Rejected (N)</div>
+            <div id="dsKpiRejected" class="font-display text-2xl font-extrabold text-coral mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Approval %</div>
+            <div id="dsKpiAppPct" class="font-display text-2xl font-extrabold text-emerald-600 mt-1">0%</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Rejection %</div>
+            <div id="dsKpiRejPct" class="font-display text-2xl font-extrabold text-rose-600 mt-1">0%</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Missing Values</div>
+            <div id="dsKpiMissing" class="font-display text-2xl font-extrabold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-purple-200 shadow-sm text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Features Used</div>
+            <div id="dsKpiFeatures" class="font-display text-2xl font-extrabold text-ai mt-1">7</div>
+          </div>
+        </div>
+
+        <!-- 6 Colourful Chart.js Charts -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-navy mb-3">1. Approved vs Rejected</h3>
+            <div class="h-56"><canvas id="dsChartStatus"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-navy mb-3">2. Applicant Income Distribution</h3>
+            <div class="h-56"><canvas id="dsChartIncome"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-navy mb-3">3. Loan Amount Distribution</h3>
+            <div class="h-56"><canvas id="dsChartLoan"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-navy mb-3">4. Credit History vs Loan Status</h3>
+            <div class="h-56"><canvas id="dsChartCredit"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-navy mb-3">5. Employment Type vs Loan Status</h3>
+            <div class="h-56"><canvas id="dsChartEmp"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-navy mb-3">6. Loan Amount vs Approval Status</h3>
+            <div class="h-56"><canvas id="dsChartScatter"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Interactive Filter, Search & Sortable Table -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-xl font-bold text-navy">Interactive Dataset Table</h3>
+              <p class="text-xs text-slate-500">Click column headers to sort. Sensitive columns are excluded for privacy.</p>
+            </div>
+            <span id="dsFilterCount" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-electric">Showing 0 records</span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+            <input id="dsSearchId" oninput="renderDatasetTable()" type="text" placeholder="Search Loan ID…" class="px-3 py-2 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-electric" />
+            <select id="dsFilterStatus" onchange="renderDatasetTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="ALL">Status: All</option>
+              <option value="Y">Approved (Y)</option>
+              <option value="N">Rejected (N)</option>
+            </select>
+            <select id="dsFilterEmp" onchange="renderDatasetTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="ALL">Employment: All</option>
+              <option value="No">Salaried</option>
+              <option value="Yes">Self-Employed</option>
+            </select>
+            <select id="dsFilterCredit" onchange="renderDatasetTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="ALL">Credit History: All</option>
+              <option value="1">Good (1)</option>
+              <option value="0">Poor / Default (0)</option>
+            </select>
+            <input id="dsMinIncome" oninput="renderDatasetTable()" type="number" placeholder="Min Income (e.g. 3000)" class="px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+            <input id="dsMaxLoan" oninput="renderDatasetTable()" type="number" placeholder="Max Loan (e.g. 200)" class="px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+
+          <div class="overflow-x-auto max-h-96 border border-slate-200 rounded-2xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 sticky top-0 uppercase">
+                <tr>
+                  <th class="p-3">Loan_ID</th>
+                  <th class="p-3 sortable-th" onclick="sortDataset('ApplicantIncome')">Income ↕</th>
+                  <th class="p-3">Coapp_Income</th>
+                  <th class="p-3 sortable-th" onclick="sortDataset('LoanAmount')">LoanAmt (k) ↕</th>
+                  <th class="p-3 sortable-th" onclick="sortDataset('Loan_Amount_Term')">Term (mo) ↕</th>
+                  <th class="p-3 sortable-th" onclick="sortDataset('Credit_History')">Credit ↕</th>
+                  <th class="p-3">Employment</th>
+                  <th class="p-3">Property_Area</th>
+                  <th class="p-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- =========================================================
+             INTEGRATED AI/ML LOAN PREDICTION LAB (REAL IN-BROWSER ML)
+             ========================================================= -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-purple-200 shadow-sm space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase text-ai bg-lavender px-3 py-1 rounded-full">Real In-Browser ML Pipeline</span>
+              <h3 class="font-display text-2xl font-extrabold text-navy mt-2">AI/ML Loan Prediction Lab</h3>
+              <p class="text-xs text-slate-600 mt-1">
+                Executes live data cleaning (median/mode imputation), categorical encoding, stratified 75/25 train-test split (scaler fit on train set ONLY to prevent data leakage), and trains 4 models in JavaScript.
+              </p>
+            </div>
+            <button onclick="runFullMlPipeline()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-ai to-electric text-white text-xs font-bold shadow hover:opacity-95 transition shrink-0 flex items-center gap-2">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Re-run Training &amp; Evaluation
+            </button>
+          </div>
+
+          <div id="mlSplitInfo" class="grid sm:grid-cols-4 gap-3 text-xs"></div>
+
+          <!-- Comparison Bar Chart -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <h4 class="font-bold text-sm text-navy mb-3">Real Model Performance Comparison (Calculated on Test Set)</h4>
+            <div class="h-64"><canvas id="mlLabCompareChart"></canvas></div>
+          </div>
+
+          <!-- 4 Model Cards with Confusion Matrices -->
+          <div id="mlModelCards" class="grid md:grid-cols-2 gap-5"></div>
+        </div>
+
+        <!-- =========================================================
+             INDIVIDUAL PREDICTION DEMO: RULE-BASED VS ML COMPARISON
+             ========================================================= -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase text-electric bg-blue-50 px-3 py-1 rounded-full">Side-by-Side Comparison</span>
+            <h3 class="font-display text-2xl font-extrabold text-navy mt-2">Individual Loan Prediction Demo</h3>
+            <p class="text-xs text-slate-600 mt-1">
+              Enter sample applicant details to compare <strong>System 1 (Original Rule-Based <code>loancheck.py</code>)</strong> against <strong>System 2 (Experimental ML Prediction)</strong>.
+            </p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Age (Years)</label>
+              <input id="demoAge" type="number" value="28" min="18" max="75" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Employment Type</label>
+              <select id="demoEmp" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="salaried">Salaried</option>
+                <option value="self-employed">Self-Employed</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Monthly Income (₹)</label>
+              <input id="demoIncome" type="number" value="60000" step="1000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">CIBIL Score (300–900)</label>
+              <input id="demoCibil" type="number" value="720" min="300" max="900" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Existing EMIs (₹)</label>
+              <input id="demoExistingEmi" type="number" value="5000" step="500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Loan Amount (₹)</label>
+              <input id="demoLoan" type="number" value="500000" step="10000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Tenure (Months)</label>
+              <select id="demoTenure" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="12">12 Months</option>
+                <option value="24">24 Months</option>
+                <option value="36" selected>36 Months</option>
+                <option value="48">48 Months</option>
+                <option value="60">60 Months</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Property Area</label>
+              <select id="demoArea" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="Urban">Urban</option>
+                <option value="Semiurban" selected>Semiurban</option>
+                <option value="Rural">Rural</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="runComparisonDemo()" class="px-6 py-3 rounded-xl bg-navy hover:bg-slate-800 text-white font-bold text-sm shadow transition flex items-center gap-2">
+            <i data-lucide="git-compare" class="w-4 h-4"></i> Compare Rule-Based vs ML Prediction
+          </button>
+
+          <div id="demoComparisonOutput" class="grid md:grid-cols-2 gap-5"></div>
+          <div id="demoDisagreementCallout" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed"></div>
+        </div>
+
+        <!-- Responsible AI & Data Privacy Notice Card -->
+        <div class="bg-navy text-white rounded-3xl p-6 sm:p-8 shadow-lg grid md:grid-cols-3 gap-6 text-xs">
+          <div class="space-y-2">
+            <div class="font-bold text-cyan-300 text-sm flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4"></i> Protected Attributes Excluded</div>
+            <p class="text-slate-300 leading-relaxed">Gender, religion, caste, marital status, dependents, and all personally identifiable information (PII) are strictly excluded from feature matrices and eligibility rules to prevent unfair bias.</p>
+          </div>
+          <div class="space-y-2">
+            <div class="font-bold text-purple-300 text-sm flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4"></i> Correlation ≠ Causation</div>
+            <p class="text-slate-300 leading-relaxed">Historical loan datasets reflect past lending patterns and may contain societal or sampling bias. A statistical correlation in ML never proves why a real bank approved or rejected an application.</p>
+          </div>
+          <div class="space-y-2">
+            <div class="font-bold text-emerald-300 text-sm flex items-center gap-2"><i data-lucide="info" class="w-4 h-4"></i> Educational Demonstration Only</div>
+            <p class="text-slate-300 leading-relaxed">All ML predictions are clearly labelled as <strong>Experimental ML Predictions</strong>. They are not guaranteed loan approvals or final bank decisions. Real lending always requires human oversight.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: AI LAB (UNITS 1–4 + GENAI) ==================== -->
+    <section id="view-ailab" class="view-section hidden py-10 bg-lavender/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div>
+          <span class="text-xs font-bold uppercase text-ai bg-white px-3 py-1 rounded-full border border-purple-200">B.Tech AI Syllabus Lab</span>
+          <h2 class="font-display text-3xl font-extrabold text-navy mt-2">Artificial Intelligence Inside LoanCheck</h2>
+          <p class="text-slate-600 text-sm mt-1">Interactive demonstrations for Units 1–4, Search Algorithms, Data Insights, ML Comparison, and Responsible GenAI.</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-purple-100 shadow-sm">
+          <h3 class="font-display text-xl font-bold text-navy mb-2">Unit 1 · Introduction to AI &amp; Fintech Systems</h3>
+          <div class="grid md:grid-cols-4 gap-4 mt-4 text-sm">
+            <div class="p-4 rounded-2xl bg-blue-50"><strong class="text-electric block mb-1">Rule-Based Engine</strong>Deterministic <code>loancheck.py</code> thresholds for transparent decisions.</div>
+            <div class="p-4 rounded-2xl bg-purple-50"><strong class="text-ai block mb-1">Intelligent Agent</strong>LoanBuddy senses user inputs/page and responds with voice &amp; chat.</div>
+            <div class="p-4 rounded-2xl bg-cyan-50"><strong class="text-insight block mb-1">Financial Analytics</strong>Real-time EMI, FOIR, and repayment schedules.</div>
+            <div class="p-4 rounded-2xl bg-pink-50"><strong class="text-pink-600 block mb-1">Generative AI</strong>Explains financial jargon in simple, friendly language.</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-purple-100 shadow-sm space-y-6">
+          <h3 class="font-display text-xl font-bold text-navy">Unit 2 · PEAS Framework &amp; Search Algorithms (BFS, DFS, A*)</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100"><strong class="text-approved">Performance:</strong> Accurate eligibility, low latency, user clarity</div>
+            <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-100"><strong class="text-electric">Environment:</strong> Applicant form, credit rules, browser UI</div>
+            <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-100"><strong class="text-ai">Actuators:</strong> Voice guidance, subtitles, reports, confetti</div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100"><strong class="text-amber-700">Sensors:</strong> Form inputs, mic speech, page events</div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="text-sm font-bold text-navy">Educational Graph Demo: Route to Bank Branch (Not Live Map)</div>
+              <div class="flex gap-2">
+                <button onclick="runSearchDemo('BFS')" class="px-3.5 py-1.5 rounded-lg bg-electric text-white text-xs font-bold">Run BFS</button>
+                <button onclick="runSearchDemo('DFS')" class="px-3.5 py-1.5 rounded-lg bg-ai text-white text-xs font-bold">Run DFS</button>
+                <button onclick="runSearchDemo('ASTAR')" class="px-3.5 py-1.5 rounded-lg bg-approved text-white text-xs font-bold">Run A* (g+h)</button>
+              </div>
+            </div>
+            <div id="searchOutput" class="text-xs sm:text-sm text-slate-700 font-mono bg-white p-4 rounded-xl border border-slate-200">
+              Click a strategy above to trace Start (Alandi) → Goal (Pune Bank Hub).
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-purple-100 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-display text-xl font-bold text-navy">Unit 3 · Data Insights &amp; Cleaning Demo</h3>
+            <label class="text-xs font-semibold flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="cleanToggle" onchange="renderDataTable()" class="accent-approved w-4 h-4" /> Apply Missing-Value Imputation (Median)
+            </label>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 uppercase"><tr><th class="p-2.5">Age</th><th class="p-2.5">Employment</th><th class="p-2.5">Income</th><th class="p-2.5">CIBIL</th><th class="p-2.5">Label</th></tr></thead>
+              <tbody id="aiDataBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-purple-100 shadow-sm">
+          <h3 class="font-display text-xl font-bold text-navy">Unit 4 · Machine Learning Model Comparison (Illustrative Educational Demo)</h3>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Note: For <strong>real</strong> live-trained ML evaluation on the dataset, open the <strong>Dataset Explorer</strong> page.</p>
+          <div class="h-64"><canvas id="mlCompareChart"></canvas></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl p-6 border border-purple-100 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-navy mb-2">Generative AI &amp; Prompt Engineering</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Context-aware prompts help LoanBuddy explain terms like FOIR and CIBIL simply: <em>"Explain FOIR to a first-time Indian borrower in 2 friendly sentences with a ₹50,000 salary example."</em></p>
+          </div>
+          <div class="bg-white rounded-3xl p-6 border border-purple-100 shadow-sm">
+            <h3 class="font-display text-lg font-bold text-navy mb-2">Responsible &amp; Explainable AI</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Every decision is transparent, auditable, and free from hidden black-box bias. Preliminary checks never replace human bank oversight or guarantee final approval.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: PYTHON BACKEND & STAFF DASHBOARD ==================== -->
+    <section id="view-backend" class="view-section hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div>
+          <span class="text-xs font-bold uppercase text-navy bg-slate-200 px-3 py-1 rounded-full">Backend Integration</span>
+          <h2 class="font-display text-3xl font-extrabold text-navy mt-2">Original Python Engine &amp; Staff Dashboard</h2>
+          <p class="text-slate-600 text-sm mt-1">Copy the exact <code>loancheck.py</code> module and Flask API wrapper below for local server deployment.</p>
+        </div>
+
+        <div class="bg-navy text-white rounded-3xl p-6 shadow-lg">
+          <h3 class="font-display text-lg font-bold mb-3">Staff Dashboard · print_session_summary()</h3>
+          <div id="staffSummary" class="grid sm:grid-cols-3 gap-4 text-sm"></div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-slate-900 rounded-2xl overflow-hidden border border-slate-700">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-800 text-slate-200 text-xs font-bold">
+              <span>loancheck.py (Complete Original Engine)</span>
+              <button onclick="copyCode('pyCoreCode')" class="px-2.5 py-1 rounded bg-electric text-white">Copy</button>
+            </div>
+            <pre id="pyCoreCode" class="p-4 text-[11px] text-emerald-300 overflow-x-auto max-h-96 leading-relaxed">"""
+SmartCredit - Personal Loan Eligibility Engine
+SmartCredit FinServ - Digital Lending Team
+
+This one file is the "brain" of the project. It is used in two ways:
+  1. Run it in the terminal:      python loancheck.py     (branch staff desk)
+  2. Import it in the website:    import loancheck        (see app.py)
+"""
+
+# PHASE 1 - POLICY SETUP
+MIN_AGE = 21
+MAX_AGE = 60
+MIN_INCOME = 25000
+MIN_CIBIL = 650
+MAX_FOIR = 50              # percent
+MIN_LOAN = 50000
+MAX_LOAN = 2500000
+
+ALLOWED_TENURES = (12, 24, 36, 48, 60)
+ALLOWED_EMPLOYMENT = {"salaried", "self-employed"}
+INTEREST_RATES = {
+    "excellent": 11.0,
+    "good": 13.5,
+    "fair": 16.0,
+    "poor": 0.0,
+}
+EMPLOYMENT_INPUT_OPTIONS = ("salaried", "self-employed", "student")
+SCHEDULE_MONTHS = 6
+
+
+def print_banner():
+    print("=" * 50)
+    print(" SMARTCREDIT — PERSONAL LOAN ELIGIBILITY ENGINE")
+    print("=" * 50)
+
+
+def print_welcome_message():
+    print("")
+    print("Welcome! In a few simple steps we will check:")
+    print("  - whether you are eligible for a personal loan")
+    print("  - your interest rate and monthly EMI")
+    print("  - whether the EMI fits comfortably in your income")
+    print("Please answer each question. If you type something wrong,")
+    print("don't worry - we will simply ask you again.")
+    print("")
+
+
+# PHASE 3 - RULES AS FUNCTIONS
+def is_valid_age(age):
+    return MIN_AGE &lt;= age &lt;= MAX_AGE
+
+def is_valid_employment(employment_type):
+    return employment_type in ALLOWED_EMPLOYMENT
+
+def is_valid_income(income):
+    return income &gt;= MIN_INCOME
+
+def is_valid_loan_amount(amount):
+    return MIN_LOAN &lt;= amount &lt;= MAX_LOAN
+
+def is_valid_tenure(tenure):
+    return tenure in ALLOWED_TENURES
+
+def get_credit_band(score):
+    if score &gt;= 750:
+        return "excellent"
+    elif score &gt;= 700:
+        return "good"
+    elif score &gt;= 650:
+        return "fair"
+    else:
+        return "poor"
+
+def get_interest_rate(band):
+    return INTEREST_RATES.get(band, 0.0)
+
+def calculate_emi(principal, annual_rate, months):
+    monthly_rate = annual_rate / 12 / 100
+    if monthly_rate == 0:
+        return round(principal / months, 2)
+    growth = (1 + monthly_rate) ** months
+    emi = principal * monthly_rate * growth / (growth - 1)
+    return round(emi, 2)
+
+def pass_fail(result):
+    if result:
+        return "PASS"
+    return "FAIL"
+
+
+# PHASE 5 (part 1) - DEBT BURDEN FUNCTIONS
+def total_existing_emi(emis):
+    total = 0.0
+    for emi in emis:
+        total = total + emi
+    return total
+
+def calculate_foir(income, existing_total, new_emi):
+    if income &lt;= 0:
+        return 0.0
+    foir = (existing_total + new_emi) / income * 100
+    return round(foir, 2)
+
+
+# PHASE 4 - CUSTOMER PROFILE
+def make_application_id(name, age):
+    letters = ""
+    for character in name:
+        if character.isalpha():
+            letters = letters + character
+    return "SC-LN-" + letters[:3].upper() + str(age)
+
+def build_customer(name, age, employment_type, monthly_income, cibil_score,
+                   existing_emis, loan_amount, tenure):
+    customer = {
+        "name": name.strip(),
+        "age": age,
+        "employment_type": employment_type.strip().lower(),
+        "monthly_income": float(monthly_income),
+        "cibil_score": cibil_score,
+        "existing_emis": existing_emis,
+        "loan_amount": float(loan_amount),
+        "tenure": tenure,
+    }
+    customer["application_id"] = make_application_id(customer["name"], age)
+    return customer
+
+
+# PHASE 6 (part 1) - INPUT VALIDATION HELPERS
+def is_plain_digits(text):
+    return text.isascii() and text.isdigit() and len(text) &lt;= 15
+
+def get_valid_int(prompt, min_value, max_value):
+    while True:
+        text = input(prompt).strip()
+        if is_plain_digits(text):
+            value = int(text)
+            if min_value &lt;= value &lt;= max_value:
+                return value
+        print(f"Invalid input. Enter a value between {min_value} and {max_value}.")
+
+def get_valid_float(prompt, min_value):
+    while True:
+        text = input(prompt).strip()
+        if is_plain_digits(text.replace(".", "", 1)):
+            value = float(text)
+            if value &gt;= min_value:
+                return value
+        print(f"Invalid input. Enter a value of {min_value} or more (numbers only).")
+
+def get_valid_choice(prompt, options):
+    while True:
+        text = input(prompt).strip().lower()
+        if text in options:
+            return text
+        print("Invalid input. Please choose one of: " + ", ".join(options) + ".")
+
+def get_valid_tenure(prompt):
+    while True:
+        text = input(prompt).strip()
+        if is_plain_digits(text) and int(text) in ALLOWED_TENURES:
+            return int(text)
+        allowed_text = ", ".join(str(months) for months in ALLOWED_TENURES)
+        print(f"Invalid input. Choose one of these tenures (months): {allowed_text}.")
+
+def is_valid_name(name):
+    letters_only = name.strip()
+    for allowed_symbol in (" ", ".", "-", "'"):
+        letters_only = letters_only.replace(allowed_symbol, "")
+    return len(letters_only) &gt;= 2 and letters_only.isalpha()
+
+def get_valid_name(prompt):
+    while True:
+        name = input(prompt).strip()
+        if is_valid_name(name):
+            return name
+        print("Invalid input. Enter your full name using letters only.")
+
+def collect_existing_emis():
+    count = get_valid_int("How many existing loans do you have? (0 if none): ", 0, 20)
+    emis = []
+    for loan_number in range(1, count + 1):
+        emi = get_valid_float(f"  Monthly EMI of loan {loan_number} (Rs.): ", 0)
+        emis.append(emi)
+    return emis
+
+def create_customer():
+    print("--- APPLICANT DETAILS ---")
+    name = get_valid_name("Full name: ")
+    age = get_valid_int("Age: ", 18, 100)
+    employment_type = get_valid_choice(
+        "Employment type (salaried / self-employed / student): ",
+        EMPLOYMENT_INPUT_OPTIONS)
+    monthly_income = get_valid_float("Monthly income (Rs.): ", 0)
+    cibil_score = get_valid_int("CIBIL score (300-900): ", 300, 900)
+    existing_emis = collect_existing_emis()
+    loan_amount = get_valid_float("Loan amount required (Rs.): ", 0)
+    tenure = get_valid_tenure("Tenure in months (12/24/36/48/60): ")
+    return build_customer(name, age, employment_type, monthly_income,
+                          cibil_score, existing_emis, loan_amount, tenure)
+
+def print_customer(customer):
+    print("")
+    print("--- CUSTOMER PROFILE ---")
+    print(f"Application ID  : {customer['application_id']}")
+    print(f"Name            : {customer['name']} {type(customer['name'])}")
+    print(f"Age             : {customer['age']} {type(customer['age'])}")
+    print(f"Employment      : {customer['employment_type']} {type(customer['employment_type'])}")
+    print(f"Monthly Income  : {customer['monthly_income']} {type(customer['monthly_income'])}")
+    print(f"CIBIL Score     : {customer['cibil_score']} {type(customer['cibil_score'])}")
+    print(f"Existing EMIs   : {customer['existing_emis']} {type(customer['existing_emis'])}")
+    print(f"Loan Amount     : {customer['loan_amount']} {type(customer['loan_amount'])}")
+    print(f"Tenure          : {customer['tenure']} {type(customer['tenure'])}")
+    print(f"PAN Number      : {customer.get('pan_number', 'Not provided')}")
+
+
+# PHASE 5 (part 2) - THE ELIGIBILITY DECISION
+def check_eligibility(customer):
+    reasons = []
+    failed_rules = []
+    age = customer["age"]
+    income = customer["monthly_income"]
+    score = customer["cibil_score"]
+    amount = customer["loan_amount"]
+    tenure = customer["tenure"]
+    employment = customer["employment_type"]
+
+    if not is_valid_age(age):
+        reasons.append(f"Age {age} allowed range {MIN_AGE}–{MAX_AGE} se bahar hai")
+        failed_rules.append("age")
+    if not is_valid_employment(employment):
+        reasons.append(f"Employment type '{employment}' allowed nahi hai")
+        failed_rules.append("employment")
+    income_ok = is_valid_income(income)
+    if not income_ok:
+        reasons.append(f"Monthly income Rs.{income:.2f} minimum Rs.{MIN_INCOME} se kam hai")
+        failed_rules.append("income")
+    if not is_valid_loan_amount(amount):
+        reasons.append(f"Loan amount Rs.{amount:.2f} allowed range Rs.{MIN_LOAN}–Rs.{MAX_LOAN} se bahar hai")
+        failed_rules.append("loan_amount")
+    if not is_valid_tenure(tenure):
+        reasons.append(f"Tenure {tenure} months allowed nahi hai")
+        failed_rules.append("tenure")
+
+    band = get_credit_band(score)
+    rate = get_interest_rate(band)
+    if band == "poor":
+        reasons.append(f"CIBIL score {score} minimum {MIN_CIBIL} se kam hai")
+        failed_rules.append("credit")
+
+    existing_total = total_existing_emi(customer["existing_emis"])
+    emi = 0.0
+    foir = 0.0
+    if band != "poor" and income_ok:
+        emi = calculate_emi(amount, rate, tenure)
+        foir = calculate_foir(income, existing_total, emi)
+        if foir &gt; MAX_FOIR:
+            reasons.append(f"FOIR {foir:.2f}% hai, jo maximum {MAX_FOIR}% se zyada hai")
+            failed_rules.append("foir")
+
+    customer["credit_band"] = band
+    customer["interest_rate"] = rate
+    customer["existing_total"] = existing_total
+    customer["emi"] = emi
+    customer["foir"] = foir
+    customer["failed_rules"] = failed_rules
+
+    if len(reasons) == 0:
+        return (True, [])
+    return (False, reasons)
+
+def print_screening_checklist(customer):
+    print("")
+    print("--- SCREENING RESULT ---")
+    print(f"Age check         : {pass_fail(is_valid_age(customer['age']))}")
+    print(f"Employment check  : {pass_fail(is_valid_employment(customer['employment_type']))}")
+    print(f"Income check      : {pass_fail(is_valid_income(customer['monthly_income']))}")
+    print(f"Loan amount check : {pass_fail(is_valid_loan_amount(customer['loan_amount']))}")
+    print(f"Tenure check      : {pass_fail(is_valid_tenure(customer['tenure']))}")
+    band = get_credit_band(customer["cibil_score"])
+    if band == "poor":
+        print("Credit check      : FAIL")
+    print(f"Credit band       : {band}")
+
+
+# PHASE 7 - COUNTER-OFFER, SCHEDULE AND REPORT
+def max_eligible_amount(income, existing_total, annual_rate, months):
+    max_emi = income * MAX_FOIR / 100 - existing_total
+    if max_emi &lt;= 0:
+        return 0
+    monthly_rate = annual_rate / 12 / 100
+    if monthly_rate == 0:
+        principal = max_emi * months
+    else:
+        growth = (1 + monthly_rate) ** months
+        principal = max_emi * (growth - 1) / (monthly_rate * growth)
+    return (principal // 1000) * 1000
+
+def build_emi_schedule(principal, annual_rate, months, how_many=SCHEDULE_MONTHS):
+    monthly_rate = annual_rate / 12 / 100
+    emi = calculate_emi(principal, annual_rate, months)
+    balance = principal
+    rows = []
+    for month in range(1, min(how_many, months) + 1):
+        interest_part = round(balance * monthly_rate, 2)
+        principal_part = round(emi - interest_part, 2)
+        balance = round(balance - principal_part, 2)
+        rows.append({
+            "month": month, "emi": emi,
+            "interest": interest_part, "principal": principal_part, "balance": balance,
+        })
+    return rows
+
+def emi_schedule(principal, annual_rate, months):
+    rows = build_emi_schedule(principal, annual_rate, months)
+    print("")
+    print("First 6 months of your repayment plan:")
+    print(f"{'Month':&lt;7}{'EMI':&gt;12}{'Interest':&gt;12}{'Principal':&gt;12}{'Balance':&gt;14}")
+    print("-" * 57)
+    for row in rows:
+        print(f"{row['month']:&lt;7}{row['emi']:&gt;12.2f}{row['interest']:&gt;12.2f}"
+              f"{row['principal']:&gt;12.2f}{row['balance']:&gt;14.2f}")
+    return rows
+
+def get_counter_offer(customer):
+    if customer.get("failed_rules") != ["foir"]:
+        return 0.0
+    amount = max_eligible_amount(customer["monthly_income"],
+                                 customer["existing_total"],
+                                 customer["interest_rate"],
+                                 customer["tenure"])
+    if amount &gt;= MIN_LOAN:
+        return float(amount)
+    return 0.0
+
+def print_report(customer, is_eligible, reasons):
+    calculated = customer["emi"] &gt; 0
+    band = customer["credit_band"]
+    print("")
+    print("=" * 50)
+    print(" SMARTCREDIT — ELIGIBILITY REPORT")
+    print("=" * 50)
+    print(f"Application ID : {customer['application_id']}")
+    print(f"Applicant      : {customer['name']}")
+    print(f"Credit Band    : {band}")
+    if band != "poor":
+        print(f"Interest Rate  : {customer['interest_rate']}% p.a.")
+    print("-" * 50)
+    print(f"Loan Amount    : Rs.{customer['loan_amount']:.2f}")
+    print(f"Tenure         : {customer['tenure']} months")
+    if calculated:
+        print(f"Monthly EMI    : Rs.{customer['emi']:.2f}")
+        print(f"Existing EMIs  : Rs.{customer['existing_total']:.2f}")
+        print(f"FOIR           : {customer['foir']:.2f}%")
+    print("-" * 50)
+    if is_eligible:
+        print("STATUS : [OK] APPROVED")
+        print("=" * 50)
+        emi_schedule(customer["loan_amount"], customer["interest_rate"], customer["tenure"])
+        return
+    counter_offer = get_counter_offer(customer)
+    if customer["failed_rules"] == ["foir"]:
+        print("STATUS : [X] NOT APPROVED")
+        print(f"Reason : {reasons[0]}")
+        if counter_offer &gt; 0:
+            print(f"[TIP] You are eligible for up to Rs.{counter_offer:.2f} for {customer['tenure']} months.")
+    else:
+        print("STATUS : [X] REJECTED")
+        for number, reason in enumerate(reasons, start=1):
+            print(f" {number}. {reason}")
+    print("=" * 50)
+
+def format_rupees(amount, decimals=0):
+    text = f"{abs(amount):.{decimals}f}"
+    whole, dot, fraction = text.partition(".")
+    if len(whole) &gt; 3:
+        last_three = whole[-3:]
+        rest = whole[:-3]
+        groups = []
+        while len(rest) &gt; 2:
+            groups.insert(0, rest[-2:])
+            rest = rest[:-2]
+        if rest != "":
+            groups.insert(0, rest)
+        whole = ",".join(groups) + "," + last_three
+    sign = "-" if amount &lt; 0 else ""
+    return "Rs." + sign + whole + dot + fraction
+
+def get_friendly_reasons(customer):
+    messages = []
+    for code in customer.get("failed_rules", []):
+        if code == "age":
+            messages.append(f"Our personal loans are for applicants aged {MIN_AGE} to {MAX_AGE}. Your age ({customer['age']}) falls outside this range.")
+        elif code == "employment":
+            messages.append(f"We currently lend to salaried and self-employed applicants only, so we cannot offer a loan for '{customer['employment_type']}' at this time.")
+        elif code == "income":
+            messages.append(f"We need a monthly income of at least {format_rupees(MIN_INCOME)}. Your income is {format_rupees(customer['monthly_income'])}.")
+        elif code == "loan_amount":
+            messages.append(f"We lend between {format_rupees(MIN_LOAN)} and {format_rupees(MAX_LOAN)}. You asked for {format_rupees(customer['loan_amount'])}.")
+        elif code == "tenure":
+            allowed = ", ".join(str(months) for months in ALLOWED_TENURES)
+            messages.append(f"Please choose a repayment period from: {allowed} months.")
+        elif code == "credit":
+            messages.append(f"Your CIBIL score ({customer['cibil_score']}) is below our minimum of {MIN_CIBIL}. Paying EMIs and card bills on time will help your score grow.")
+        elif code == "foir":
+            messages.append(f"Your current financial commitments are slightly higher than our recommended limit. With this loan, {customer['foir']:.2f}% of your monthly income would go towards EMIs, and our limit is {MAX_FOIR}%.")
+    return messages
+
+def print_friendly_message(customer, is_eligible, reasons):
+    first_name = customer["name"].split()[0]
+    print("")
+    if is_eligible:
+        print(f"Congratulations, {first_name}! You are eligible for this loan.")
+        print(f"Your EMI of {format_rupees(customer['emi'], 2)} uses {customer['foir']:.2f}% of your income, which is within our {MAX_FOIR}% comfort limit.")
+        return
+    counter_offer = get_counter_offer(customer)
+    if counter_offer &gt; 0:
+        print(f"Don't worry, {first_name}! Your current financial commitments are slightly higher than our recommended limit.")
+        print(f"Based on your income, you may still qualify for a smaller loan of up to {format_rupees(counter_offer)} over {customer['tenure']} months.")
+        return
+    print(f"Sorry, {first_name}, we can't approve this application right now.")
+    print("Here is what to work on:")
+    for message in get_friendly_reasons(customer):
+        print(f"  - {message}")
+
+def print_session_summary(processed, approved, rejected):
+    print("")
+    print("=" * 50)
+    print(" SESSION SUMMARY")
+    print(f" Applications processed : {processed}")
+    print(f" Approved : {approved}")
+    print(f" Rejected : {rejected}")
+    print("=" * 50)
+
+def main():
+    print_banner()
+    print_welcome_message()
+    processed = 0
+    approved = 0
+    rejected = 0
+    while True:
+        customer = create_customer()
+        print_customer(customer)
+        is_eligible, reasons = check_eligibility(customer)
+        print_screening_checklist(customer)
+        print_report(customer, is_eligible, reasons)
+        print_friendly_message(customer, is_eligible, reasons)
+        processed = processed + 1
+        if is_eligible:
+            approved = approved + 1
+        else:
+            rejected = rejected + 1
+        print("")
+        again = get_valid_choice("Check another applicant? (y/n): ", ("y", "n"))
+        if again == "n":
+            break
+        print("")
+    print_session_summary(processed, approved, rejected)
+
+if __name__ == "__main__":
+    main()</pre>
+          </div>
+
+          <div class="bg-slate-900 rounded-2xl overflow-hidden border border-slate-700">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-800 text-slate-200 text-xs font-bold">
+              <span>app.py (Flask API Wrapper)</span>
+              <button onclick="copyCode('pyApiCode')" class="px-2.5 py-1 rounded bg-ai text-white">Copy</button>
+            </div>
+            <pre id="pyApiCode" class="p-4 text-[11px] text-cyan-300 overflow-x-auto max-h-96 leading-relaxed">from flask import Flask, request, jsonify
+from flask_cors import CORS
+import loancheck
+
+app = Flask(__name__)
+CORS(app)
+
+@app.route("/api/eligibility", methods=["POST"])
+def api_eligibility():
+    data = request.get_json() or {}
+    customer = loancheck.build_customer(
+        data.get("name", "Applicant"),
+        int(data.get("age", 25)),
+        data.get("employment_type", "salaried"),
+        float(data.get("monthly_income", 0)),
+        int(data.get("cibil_score", 650)),
+        data.get("existing_emis", []),
+        float(data.get("loan_amount", 0)),
+        int(data.get("tenure", 36)),
+    )
+    is_eligible, reasons = loancheck.check_eligibility(customer)
+    return jsonify({
+        "eligible": is_eligible,
+        "reasons": reasons,
+        "friendly_reasons": loancheck.get_friendly_reasons(customer),
+        "counter_offer": loancheck.get_counter_offer(customer),
+        "schedule": loancheck.build_emi_schedule(
+            customer["loan_amount"], customer["interest_rate"], customer["tenure"]
+        ) if is_eligible else [],
+        "customer": customer,
+    })
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-navy text-slate-400 text-xs py-6 border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>SmartCredit · Preliminary eligibility assessment does not guarantee final bank approval.</span>
+      <span>Built with SmartCredit <code>loancheck.py</code> logic</span>
+    </div>
+  </footer>
+
+  <!-- WELCOME OVERLAY -->
+  <div id="welcomeOverlay" class="hidden fixed inset-0 z-50 bg-navy/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl space-y-5">
+      <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-electric via-ai to-pink-500 flex items-center justify-center text-white shadow-lg">
+        <i data-lucide="sparkles" class="w-9 h-9"></i>
+      </div>
+      <div>
+        <h2 class="font-display text-2xl font-extrabold text-navy">Welcome to SmartCredit!</h2>
+        <p class="text-sm text-slate-600 mt-2">Your friendly Indian English voice guide is ready to walk you through your loan eligibility step by step.</p>
+      </div>
+      <div class="sound-wave justify-center" id="welcomeWave">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="flex gap-3 justify-center pt-1">
+        <button onclick="document.getElementById('welcomeOverlay').classList.add('hidden')" class="px-5 py-2.5 rounded-xl bg-electric hover:bg-blue-600 text-white font-bold text-sm transition">
+          Get Started
+        </button>
+        <button onclick="document.getElementById('welcomeOverlay').classList.add('hidden');stopSpeech()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Skip Intro
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CELEBRATION MODAL -->
+  <div id="celebrationModal" class="hidden fixed inset-0 z-50 bg-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none"></canvas>
+    <div class="relative bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl space-y-4 border-2 border-emerald-200">
+      <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-emerald-500 to-amber-400 flex items-center justify-center text-white shadow-lg">
+        <i data-lucide="party-popper" class="w-8 h-8"></i>
+      </div>
+      <h2 class="font-display text-2xl font-extrabold text-navy">CONGRATULATIONS!</h2>
+      <p class="text-sm text-slate-600">Your SmartCredit preliminary assessment is successful!</p>
+      <div id="celebStats" class="grid grid-cols-2 gap-3 text-xs bg-emerald-50 p-4 rounded-2xl border border-emerald-100 text-left"></div>
+      <p class="text-[11px] text-slate-500">Passing SmartCredit's preliminary assessment does not guarantee final bank approval.</p>
+      <div class="flex flex-wrap gap-2 justify-center pt-1">
+        <button onclick="closeCelebration();navigate('banks')" class="px-4 py-2.5 rounded-xl bg-approved text-white font-bold text-xs">Find Nearby Banks</button>
+        <button onclick="speakGuide('M','celebrate',true)" class="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs">Replay Voice</button>
+        <button onclick="closeCelebration()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOICE SETTINGS MODAL -->
+  <div id="voiceSettingsModal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-extrabold text-navy">Voice Settings (en-IN)</h3>
+        <button onclick="closeVoiceSettings()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <label class="flex items-center justify-between"><span class="font-medium text-slate-700">Mute All Sounds</span><input id="vsMuted" type="checkbox" onchange="saveVoiceSettings()" class="accent-coral w-4 h-4" /></label>
+        <label class="flex items-center justify-between"><span class="font-medium text-slate-700">Auto Welcome Voice</span><input id="vsWelcome" type="checkbox" onchange="saveVoiceSettings()" class="accent-electric w-4 h-4" /></label>
+        <label class="flex items-center justify-between"><span class="font-medium text-slate-700">Auto Page/Step Guides</span><input id="vsAuto" type="checkbox" onchange="saveVoiceSettings()" class="accent-ai w-4 h-4" /></label>
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1"><span>Speaking Speed</span><span id="vsRateVal">0.95x</span></div>
+          <input id="vsRate" type="range" min="0.7" max="1.3" step="0.05" value="0.95" oninput="saveVoiceSettings()" class="w-full accent-electric" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Voice (en-IN prioritized)</label>
+          <select id="vsVoiceSelect" onchange="saveVoiceSettings()" class="w-full p-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+        </div>
+      </div>
+      <button onclick="testIndianVoice()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-electric to-ai text-white font-bold text-xs shadow">
+        Test Indian English Voice
+      </button>
+      <p id="voiceAccentNote" class="text-[11px] text-slate-500 leading-relaxed"></p>
+    </div>
+  </div>
+
+  <!-- FLOATING LOANBUDDY -->
+  <div class="fixed bottom-5 right-5 z-40">
+    <div id="buddyPanel" class="hidden mb-3 w-80 bg-white rounded-3xl shadow-2xl border border-purple-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-electric via-ai to-pink-500 text-white p-4 flex items-center justify-between">
+        <div>
+          <div class="font-bold text-sm">SmartCredit Assistant</div>
+          <div class="text-[11px] text-white/85">Personal Loan Guide (en-IN)</div>
+        </div>
+        <button onclick="toggleBuddy()" class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="buddyMessages" class="h-56 overflow-y-auto p-3 space-y-2 text-xs bg-slate-50">
+        <div class="mr-4 bg-white border border-purple-100 rounded-2xl p-2.5 text-slate-700">Hi! Ask me about CIBIL score, FOIR limit, EMI, or minimum income.</div>
+      </div>
+      <div class="p-2.5 border-t border-slate-200 flex gap-1.5 bg-white">
+        <button onclick="startMic()" title="Speak" class="w-9 h-9 rounded-xl bg-lavender text-ai flex items-center justify-center shrink-0"><i data-lucide="mic" class="w-4 h-4"></i></button>
+        <input id="buddyInput" type="text" placeholder="Type your question…" onkeydown="if(event.key==='Enter')sendBuddy()" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-ai" />
+        <button onclick="sendBuddy()" class="px-3 rounded-xl bg-electric text-white text-xs font-bold">Send</button>
+      </div>
+    </div>
+    <button onclick="toggleBuddy()" class="buddy-ring ml-auto flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-electric via-ai to-pink-500 text-white font-bold text-sm shadow-xl">
+      <i data-lucide="message-circle-heart" class="w-5 h-5"></i> SmartCredit
+    </button>
+  </div>
+
+  <!-- LIVE SUBTITLE BAR -->
+  <div id="subtitleBar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-xl w-[92%] bg-navy/95 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs flex items-center gap-3 opacity-0 pointer-events-none translate-y-4">
+    <div class="sound-wave shrink-0"><span></span><span></span><span></span><span></span></div>
+    <span id="subtitleText" class="leading-snug"></span>
+  </div>
+
+  <!-- =========================================================
+       MAIN APPLICATION SCRIPT
+       ========================================================= -->
+  <script>
+    /* ---------- 1. CORE LOANCHECK CONSTANTS ---------- */
+    const MIN_AGE = 21, MAX_AGE = 60, MIN_INCOME = 25000, MIN_CIBIL = 650, MAX_FOIR = 50;
+    const MIN_LOAN = 50000, MAX_LOAN = 2500000;
+    const ALLOWED_TENURES = [12, 24, 36, 48, 60];
+    const ALLOWED_EMPLOYMENT = new Set(["salaried", "self-employed"]);
+    const INTEREST_RATES = { excellent: 11.0, good: 13.5, fair: 16.0, poor: 0.0 };
+
+    let sessionApps = JSON.parse(localStorage.getItem("lc_apps") || "[]");
+    let currentStep = 1;
+    let audioUnlocked = false;
+    let pendingWelcome = false;
+    const spokenKeys = new Set();
+
+    /* ---------- 2. VOICE ENGINE (en-IN) ---------- */
+    const DEFAULT_VS = { muted: false, welcome: true, auto: true, rate: 0.95, voiceName: "" };
+    let voiceSettings = Object.assign({}, DEFAULT_VS, JSON.parse(localStorage.getItem("lc_vs") || "{}"));
+
+    const VOICE_GUIDES = {
+      A: "Hey there! Welcome to SmartCredit. I'm so happy you're here. I'll guide you through everything, one simple step at a time.",
+      B: "Welcome to your financial dashboard! Here you can understand your financial health, explore your loan options and track your progress.",
+      C: "Great! Let's start your loan eligibility journey. I'll guide you through each detail.",
+      D: "First, let's enter your full name and age. These details help us begin your eligibility assessment.",
+      E: "Are you salaried or self-employed? Select the option that best describes your work.",
+      F: "Now tell me your monthly income. This helps us understand your repayment capacity.",
+      G: "Let's add your CIBIL score. Your credit score helps us understand your credit history.",
+      H: "Do you currently have any monthly loan payments? Add their total amount here.",
+      I: "How much money are you planning to borrow? Enter the amount you need.",
+      J: "Now choose how many months you would like to repay your loan. A longer tenure reduces EMI but may increase total interest.",
+      K: "Wonderful! Let's review everything carefully before checking your eligibility.",
+      L: "Please wait a moment! I'm checking your information and calculating your estimated EMI and FOIR.",
+      M: "Wow! Congratulations! You've successfully passed the SmartCredit eligibility assessment.",
+      N: "Hey, don't lose hope. Let's understand the reasons and explore what you can improve.",
+      O: "It looks like your monthly financial commitments are a little high. Let's explore a smaller loan amount.",
+      P: "You're making progress! Let's get your documents ready.",
+      Q: "Now let's explore nearby bank branches where you can enquire about final terms.",
+      R: "Thank you for visiting SmartCredit! Take care and make financial decisions that are right for you."
+    };
+
+    function getIndianVoice() {
+      const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      if (voiceSettings.voiceName) {
+        const chosen = voices.find(v => v.name === voiceSettings.voiceName && !/^en-GB/i.test(v.lang));
+        if (chosen) return chosen;
+      }
+      const inVoices = voices.filter(v => /^en[-_]IN/i.test(v.lang) || /India/i.test(v.name));
+      const femaleIn = inVoices.find(v => /Heera|Neerja|Kavya|Aditi|Raveena|Priya|Female/i.test(v.name));
+      return femaleIn || inVoices[0] || voices.find(v => /^en-US/i.test(v.lang)) || null;
+    }
+
+    function populateVoices() {
+      const sel = document.getElementById("vsVoiceSelect");
+      if (!sel || !window.speechSynthesis) return;
+      const voices = speechSynthesis.getVoices();
+      const nonGb = voices.filter(v => /^en/i.test(v.lang) && !/^en-GB/i.test(v.lang));
+      sel.innerHTML = `<option value="">Auto-select best Indian English (en-IN)</option>` +
+        nonGb.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("");
+      sel.value = voiceSettings.voiceName || "";
+      const note = document.getElementById("voiceAccentNote");
+      const active = getIndianVoice();
+      if (note) {
+        note.innerText = active
+          ? `Active voice: ${active.name} (${active.lang}). British (en-GB) voices are blocked.`
+          : "No local en-IN voice detected in this browser. Subtitles remain active.";
+      }
+    }
+    if (window.speechSynthesis) speechSynthesis.onvoiceschanged = populateVoices;
+
+    function showSubtitle(text) {
+      const bar = document.getElementById("subtitleBar");
+      document.getElementById("subtitleText").innerText = text;
+      bar.classList.remove("opacity-0", "pointer-events-none", "translate-y-4");
+    }
+    function hideSubtitle() {
+      document.getElementById("subtitleBar")?.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
+    }
+    function stopSpeech() {
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      hideSubtitle();
+    }
+    function speakText(text) {
+      if (voiceSettings.muted || !text) return;
+      showSubtitle(text);
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-IN";
+      u.rate = Number(voiceSettings.rate || 0.95);
+      u.pitch = 1.02;
+      const v = getIndianVoice();
+      if (v) u.voice = v;
+      u.onend = () => setTimeout(hideSubtitle, 1800);
+      try { speechSynthesis.speak(u); } catch (e) {}
+    }
+    function speakGuide(key, type = "assistant", force = false) {
+      if (voiceSettings.muted) return;
+      if (type !== "welcome" && type !== "celebrate" && !voiceSettings.auto && !force) return;
+      if (!force && spokenKeys.has(key)) return;
+      spokenKeys.add(key);
+      speakText(VOICE_GUIDES[key]);
+    }
+    function syncVoiceUI() {
+      const btn = document.getElementById("globalMuteBtn");
+      if (btn) btn.innerHTML = `<i data-lucide="${voiceSettings.muted ? 'volume-x' : 'volume-2'}" class="w-4 h-4"></i>`;
+      const m = document.getElementById("vsMuted"); if (m) m.checked = voiceSettings.muted;
+      const w = document.getElementById("vsWelcome"); if (w) w.checked = voiceSettings.welcome;
+      const a = document.getElementById("vsAuto"); if (a) a.checked = voiceSettings.auto;
+      const r = document.getElementById("vsRate"); if (r) r.value = voiceSettings.rate;
+      const rv = document.getElementById("vsRateVal"); if (rv) rv.innerText = voiceSettings.rate + "x";
+      if (window.lucide) lucide.createIcons();
+    }
+    function toggleGlobalMute() {
+      voiceSettings.muted = !voiceSettings.muted;
+      if (voiceSettings.muted) stopSpeech();
+      localStorage.setItem("lc_vs", JSON.stringify(voiceSettings));
+      syncVoiceUI();
+    }
+    function openVoiceSettings() { populateVoices(); syncVoiceUI(); document.getElementById("voiceSettingsModal").classList.remove("hidden"); }
+    function closeVoiceSettings() { document.getElementById("voiceSettingsModal").classList.add("hidden"); }
+    function saveVoiceSettings() {
+      voiceSettings.muted = document.getElementById("vsMuted").checked;
+      voiceSettings.welcome = document.getElementById("vsWelcome").checked;
+      voiceSettings.auto = document.getElementById("vsAuto").checked;
+      voiceSettings.rate = Number(document.getElementById("vsRate").value);
+      voiceSettings.voiceName = document.getElementById("vsVoiceSelect").value;
+      localStorage.setItem("lc_vs", JSON.stringify(voiceSettings));
+      syncVoiceUI();
+      populateVoices();
+    }
+    function testIndianVoice() {
+      speakText("Hello! Welcome to SmartCredit. I'm your personal financial assistant. I'll guide you through your loan eligibility journey, step by step.");
+    }
+
+    /* ---------- 3. NAVIGATION & UI HELPERS ---------- */
+    function navigate(page) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("view-" + page)?.classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        const active = b.dataset.nav === page;
+        b.className = "nav-btn px-3 py-2 rounded-lg text-sm font-semibold " +
+          (active ? "bg-blue-50 text-electric" : "text-slate-600 hover:bg-slate-100");
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "dashboard") { renderDashboard(); speakGuide("B"); }
+      if (page === "apply") { showStep(currentStep); speakGuide("C"); }
+      if (page === "whatif") updateWhatIf();
+      if (page === "health") { renderDocs(); speakGuide("P"); }
+      if (page === "banks") { renderBanks(); speakGuide("Q"); }
+      if (page === "dataset") { initDatasetExplorer(); }
+      if (page === "ailab") { renderDataTable(); initMlChart(); }
+      if (page === "backend") renderStaff();
+    }
+    function toggleMobileMenu() { document.getElementById("mobileNav").classList.toggle("hidden"); }
+    function imgFallback(img, label, grad) {
+      const div = document.createElement("div");
+      div.className = `w-full h-full bg-gradient-to-br ${grad} flex items-center justify-center text-white font-bold text-sm p-4 text-center`;
+      div.innerText = label;
+      img.replaceWith(div);
+    }
+
+    /* ---------- 4. LOANCHECK.JS ENGINE & WIZARD ---------- */
+    function is_valid_age(a) { return a >= MIN_AGE && a <= MAX_AGE; }
+    function is_valid_employment(e) { return ALLOWED_EMPLOYMENT.has(String(e).toLowerCase()); }
+    function is_valid_income(i) { return i >= MIN_INCOME; }
+    function is_valid_loan_amount(l) { return l >= MIN_LOAN && l <= MAX_LOAN; }
+    function is_valid_tenure(t) { return ALLOWED_TENURES.includes(Number(t)); }
+    function get_credit_band(s) { return s >= 750 ? "excellent" : s >= 700 ? "good" : s >= 650 ? "fair" : "poor"; }
+    function get_interest_rate(b) { return INTEREST_RATES[b] || 0.0; }
+    function total_existing_emi(emis) { return Array.isArray(emis) ? emis.reduce((a, b) => a + Number(b || 0), 0) : Number(emis || 0); }
+    function pass_fail(ok) { return ok ? "PASS" : "FAIL"; }
+    function calculate_emi(p, annualRate, months) {
+      const r = annualRate / 12 / 100;
+      if (r === 0) return months > 0 ? Math.round((p / months) * 100) / 100 : 0;
+      const g = Math.pow(1 + r, months);
+      return Math.round((p * r * g / (g - 1)) * 100) / 100;
+    }
+    function max_eligible_amount(income, existingTotal, annualRate, months) {
+      const maxEmi = income * MAX_FOIR / 100 - existingTotal;
+      if (maxEmi <= 0) return 0;
+      const r = annualRate / 12 / 100;
+      const principal = r === 0 ? maxEmi * months : maxEmi * (Math.pow(1 + r, months) - 1) / (r * Math.pow(1 + r, months));
+      return Math.floor(principal / 1000) * 1000;
+    }
+    function build_emi_schedule(principal, annualRate, months, howMany = 6) {
+      const r = annualRate / 12 / 100;
+      const emi = calculate_emi(principal, annualRate, months);
+      let balance = principal;
+      const rows = [];
+      for (let m = 1; m <= Math.min(howMany, months); m++) {
+        const interest = Math.round(balance * r * 100) / 100;
+        const princ = Math.round((emi - interest) * 100) / 100;
+        balance = Math.max(0, Math.round((balance - princ) * 100) / 100);
+        rows.push({ month: m, emi, interest, principal: princ, balance });
+      }
+      return rows;
+    }
+    function print_session_summary(apps) {
+      const approved = apps.filter(a => a.eligible).length;
+      return { total: apps.length, approved, rejected: apps.length - approved };
+    }
+    function check_eligibility(cust) {
+      const checks = {
+        age: is_valid_age(cust.age),
+        employment: is_valid_employment(cust.employment),
+        income: is_valid_income(cust.income),
+        loan: is_valid_loan_amount(cust.loan_amount),
+        tenure: is_valid_tenure(cust.tenure),
+        cibil: cust.cibil >= MIN_CIBIL
+      };
+      const reasons = [];
+      if (!checks.age) reasons.push(`Age ${cust.age} is outside ${MIN_AGE}–${MAX_AGE}.`);
+      if (!checks.employment) reasons.push(`Employment '${cust.employment}' is not allowed.`);
+      if (!checks.income) reasons.push(`Monthly income ${format_rupees(cust.income)} is below ${format_rupees(MIN_INCOME)}.`);
+      if (!checks.loan) reasons.push(`Loan amount must be between ${format_rupees(MIN_LOAN)} and ${format_rupees(MAX_LOAN)}.`);
+      if (!checks.tenure) reasons.push(`Tenure must be one of ${ALLOWED_TENURES.join(", ")} months.`);
+      if (!checks.cibil) reasons.push(`CIBIL score ${cust.cibil} is below minimum ${MIN_CIBIL}.`);
+      const band = get_credit_band(cust.cibil);
+      const rate = get_interest_rate(band);
+      const emi = (band !== "poor" && checks.income) ? calculate_emi(cust.loan_amount, rate, cust.tenure) : 0;
+      const foir = (band !== "poor" && checks.income) ? calculate_foir(cust.existing_emi, emi, cust.income) : 0;
+      checks.foir = foir <= MAX_FOIR;
+      if (band !== "poor" && checks.income && !checks.foir) reasons.push(`FOIR ${foir.toFixed(1)}% exceeds ${MAX_FOIR}% limit.`);
+      const eligible = reasons.length === 0;
+      const counterOffer = (!eligible && !checks.foir && checks.cibil && checks.income) ? max_eligible_amount(cust.income, cust.existing_emi, rate, cust.tenure) : 0;
+      const schedule = eligible ? build_emi_schedule(cust.loan_amount, rate, cust.tenure, 6) : [];
+      return { cust, checks, eligible, reasons, band, rate, emi, foir, counterOffer, schedule };
+    }
+    function getFormCust() {
+      const emp = document.querySelector('input[name="empType"]:checked')?.value || "salaried";
+      return build_customer(
+        document.getElementById("inpName").value,
+        document.getElementById("inpAge").value,
+        emp,
+        document.getElementById("inpIncome").value,
+        document.getElementById("inpCibil").value,
+        document.getElementById("inpExistingEmi").value,
+        document.getElementById("inpLoan").value,
+        document.getElementById("inpTenure").value
+      );
+    }
+    const STEP_TITLES = ["", "Welcome", "Personal Details", "Employment", "Monthly Income", "CIBIL Score", "Existing EMIs", "Loan & Tenure", "Review", "Analysing", "Result"];
+    function showStep(n) {
+      currentStep = n;
+      document.querySelectorAll(".wizard-step").forEach(el => el.classList.toggle("hidden", Number(el.dataset.step) !== n));
+      document.getElementById("stepLabel").innerText = `Step ${n} of 10: ${STEP_TITLES[n]}`;
+      document.getElementById("stepPercent").innerText = (n * 10) + "%";
+      document.getElementById("stepBar").style.width = (n * 10) + "%";
+      document.getElementById("wizardControls").classList.toggle("hidden", n >= 9);
+      document.getElementById("btnPrev").classList.toggle("invisible", n <= 1);
+      document.getElementById("btnNext").innerText = n === 8 ? "Submit Application →" : "Next Step →";
+      if (n === 8) renderReview();
+      const map = { 2: "D", 3: "E", 4: "F", 5: "G", 6: "H", 7: "I", 8: "K", 9: "L" };
+      if (map[n]) speakGuide(map[n]);
+    }
+    function nextStep() {
+      if (currentStep === 8) { showStep(9); setTimeout(runAssessment, 1100); return; }
+      if (currentStep < 10) showStep(currentStep + 1);
+    }
+    function prevStep() { if (currentStep > 1) showStep(currentStep - 1); }
+
+    function calculate_foir(existing_emi, new_emi, income) { return income > 0 ? ((existing_emi + new_emi) / income) * 100 : 100; }
+    function make_application_id(name = "Applicant", age = 25) {
+      const letters = String(name).replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "APP";
+      return `SC-LN-${letters}${age}`;
+    }
+    function format_rupees(n) { return "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN"); }
+
+    function build_customer(name, age, employment, income, cibil, existing_emi, loan_amount, tenure) {
+      return {
+        id: make_application_id(name, age), name: name || "Applicant", age: Number(age),
+        employment: String(employment).toLowerCase(), income: Number(income),
+        cibil: Number(cibil), existing_emi: total_existing_emi(existing_emi),
+        loan_amount: Number(loan_amount), tenure: Number(tenure),
+        createdAt: new Date().toLocaleDateString("en-IN")
+      };
+    }
+    function renderReview() {
+      const c = getFormCust();
+      document.getElementById("reviewSummary").innerHTML = [
+        ["Applicant", c.name], ["Age", `${c.age} yrs`], ["Employment", c.employment],
+        ["Monthly Income", format_rupees(c.income)], ["CIBIL Score", c.cibil],
+        ["Existing EMIs", format_rupees(c.existing_emi)], ["Requested Loan", format_rupees(c.loan_amount)],
+        ["Tenure", `${c.tenure} months`]
+      ].map(([k,v]) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-xs text-slate-500 block">${k}</span><strong class="text-navy">${v}</strong></div>`).join("");
+    }
+    function runAssessment() {
+      const res = check_eligibility(getFormCust());
+      sessionApps.unshift({
+        id: res.cust.id, name: res.cust.name, loan: res.cust.loan_amount,
+        foir: res.foir, eligible: res.eligible, date: res.cust.createdAt
+      });
+      localStorage.setItem("lc_apps", JSON.stringify(sessionApps));
+
+      const statusBanner = res.eligible
+        ? `<div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900"><strong>APPROVED · ${res.cust.id}</strong> — Congratulations! You passed all LoanCheck eligibility rules.</div>`
+        : `<div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900"><strong>NOT ELIGIBLE · ${res.cust.id}</strong> — ${res.reasons.join(" ")}</div>`;
+
+      const counterHtml = res.counterOffer > 0
+        ? `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900"><strong>Suggested Counter-Offer:</strong> Consider a safer loan amount up to <strong>${format_rupees(res.counterOffer)}</strong>.</div>` : "";
+
+      const schedRows = res.schedule.slice(0, 6).map(r =>
+        `<tr><td class="p-2">Mo ${r.month}</td><td class="p-2">${format_rupees(r.emi)}</td><td class="p-2">${format_rupees(r.principal)}</td><td class="p-2">${format_rupees(r.interest)}</td><td class="p-2">${format_rupees(r.balance)}</td></tr>`
+      ).join("");
+
+      document.getElementById("resultContent").innerHTML = `
+        <div class="space-y-4">
+          ${statusBanner}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50"><span class="text-slate-500 block">Credit Band</span><strong>${res.band}</strong></div>
+            <div class="p-3 rounded-xl bg-slate-50"><span class="text-slate-500 block">Interest Rate</span><strong>${res.rate}% p.a.</strong></div>
+            <div class="p-3 rounded-xl bg-slate-50"><span class="text-slate-500 block">Monthly EMI</span><strong>${format_rupees(res.emi)}</strong></div>
+            <div class="p-3 rounded-xl bg-slate-50"><span class="text-slate-500 block">FOIR</span><strong>${res.foir.toFixed(1)}%</strong></div>
+          </div>
+          ${counterHtml}
+          ${schedRows ? `<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-100"><tr><th class="p-2">Month</th><th class="p-2">EMI</th><th class="p-2">Principal</th><th class="p-2">Interest</th><th class="p-2">Balance</th></tr></thead><tbody class="divide-y divide-slate-100">${schedRows}</tbody></table></div>` : ""}
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button onclick="showStep(1)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">New Check</button>
+            <button onclick="navigate('banks')" class="px-4 py-2 rounded-xl bg-electric text-white text-xs font-bold">Find Nearby Banks</button>
+          </div>
+        </div>`;
+      showStep(10);
+      if (res.eligible) { triggerCelebration(res); speakGuide("M", "celebrate", true); }
+      else if (!res.checks.foir && res.checks.cibil) speakGuide("O", "assistant", true);
+      else speakGuide("N", "assistant", true);
+    }
+
+    /* ---------- 5. CELEBRATION & CONFETTI ---------- */
+    function triggerCelebration(res) {
+      document.getElementById("celebStats").innerHTML = `
+        <div><span class="text-slate-500 block">App ID</span><strong>${res.cust.id}</strong></div>
+        <div><span class="text-slate-500 block">Loan Amount</span><strong>${format_rupees(res.cust.loan_amount)}</strong></div>
+        <div><span class="text-slate-500 block">Monthly EMI</span><strong>${format_rupees(res.emi)}</strong></div>
+        <div><span class="text-slate-500 block">Interest / FOIR</span><strong>${res.rate}% · ${res.foir.toFixed(1)}%</strong></div>`;
+      document.getElementById("celebrationModal").classList.remove("hidden");
+      const c = document.getElementById("confettiCanvas"), ctx = c.getContext("2d");
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const pieces = Array.from({length: 90}, () => ({
+        x: Math.random()*c.width, y: Math.random()*-c.height, r: 4+Math.random()*6,
+        color: ["#10B981","#F59E0B","#2563EB","#EC4899","#7C3AED"][Math.floor(Math.random()*5)],
+        vy: 2+Math.random()*4
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0,0,c.width,c.height);
+        pieces.forEach(p => { p.y += p.vy; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.r, p.r); });
+        if (++frame < 160) requestAnimationFrame(draw);
+      }
+      draw();
+    }
+    function closeCelebration() { document.getElementById("celebrationModal").classList.add("hidden"); }
+
+    /* ---------- 6. DASHBOARD ---------- */
+    let dashChart;
+    function renderDashboard() {
+      const s = print_session_summary(sessionApps);
+      document.getElementById("dashTotalApps").innerText = s.total;
+      document.getElementById("dashApprovedApps").innerText = s.approved;
+      document.getElementById("dashHistoryBody").innerHTML = sessionApps.length
+        ? sessionApps.slice(0, 8).map(a => `<tr><td class="p-3 font-mono text-xs">${a.id}</td><td class="p-3 font-semibold">${a.name}</td><td class="p-3">${format_rupees(a.loan)}</td><td class="p-3">${Number(a.foir).toFixed(1)}%</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${a.eligible?'bg-emerald-100 text-approved':'bg-rose-100 text-coral'}">${pass_fail(a.eligible)}</span></td></tr>`).join("")
+        : `<tr><td colspan="5" class="p-6 text-center text-slate-400">No applications yet. Start your first eligibility check!</td></tr>`;
+      const ctx = document.getElementById("dashRateChart");
+      if (dashChart) dashChart.destroy();
+      dashChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Excellent (750+)", "Good (700-749)", "Fair (650-699)"],
+          datasets: [{ label: "Interest Rate %", data: [11.0, 13.5, 16.0], backgroundColor: ["#10B981","#2563EB","#F59E0B"], borderRadius: 10 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+    function clearHistory() { sessionApps = []; localStorage.removeItem("lc_apps"); renderDashboard(); }
+
+    /* ---------- 7. WHAT-IF SIMULATOR ---------- */
+    let wiChart;
+    function updateWhatIf() {
+      const inc = +document.getElementById("wiIncome").value;
+      const cib = +document.getElementById("wiCibil").value;
+      const ex = +document.getElementById("wiEmi").value;
+      const loan = +document.getElementById("wiLoan").value;
+      const ten = +document.getElementById("wiTenure").value;
+      document.getElementById("wiIncomeVal").innerText = format_rupees(inc);
+      document.getElementById("wiCibilVal").innerText = cib;
+      document.getElementById("wiEmiVal").innerText = format_rupees(ex);
+      document.getElementById("wiLoanVal").innerText = format_rupees(loan);
+      document.getElementById("wiTenureVal").innerText = ten + " mo";
+
+      const res = check_eligibility(build_customer("Sim", 30, "salaried", inc, cib, ex, loan, ten));
+      const totalInterest = Math.max(0, res.emi * ten - loan);
+      document.getElementById("wiOutEmi").innerText = format_rupees(res.emi);
+      document.getElementById("wiOutFoir").innerText = res.foir.toFixed(1) + "%";
+      document.getElementById("wiOutRate").innerText = res.rate + "%";
+      document.getElementById("wiOutMax").innerText = format_rupees(max_eligible_amount(inc, ex, res.rate, ten));
+      const badge = document.getElementById("wiStatusBadge");
+      badge.className = `p-3.5 rounded-2xl text-center font-bold text-sm ${res.eligible ? 'bg-emerald-50 text-approved' : 'bg-rose-50 text-coral'}`;
+      badge.innerText = res.eligible ? "ELIGIBLE · All LoanCheck Rules Passed" : "NOT ELIGIBLE · " + (res.reasons[0] || "Check Inputs");
+
+      const ctx = document.getElementById("wiChart");
+      if (wiChart) wiChart.destroy();
+      wiChart = new Chart(ctx, {
+        type: "doughnut",
+        data: { labels: ["Principal", "Total Interest"], datasets: [{ data: [loan, totalInterest], backgroundColor: ["#2563EB", "#EC4899"] }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    /* ---------- 8. DOCUMENTS ---------- */
+    let activeDocTab = "salaried";
+    const DOCS = {
+      salaried: ["PAN Card & Aadhaar Card", "Last 3 Months Salary Slips", "Last 6 Months Bank Statement", "Form 16 / Employment ID"],
+      self: ["PAN Card & Aadhaar Card", "Last 2 Years ITR with Computation", "Business Registration / GST Proof", "Last 12 Months Bank Statement"]
+    };
+    function switchDocTab(t) {
+      activeDocTab = t;
+      document.getElementById("docTabSal").className = t === "salaried" ? "px-4 py-2 rounded-xl text-xs font-bold bg-electric text-white" : "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+      document.getElementById("docTabSelf").className = t === "self" ? "px-4 py-2 rounded-xl text-xs font-bold bg-ai text-white" : "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
+      renderDocs();
+    }
+    function renderDocs() {
+      document.getElementById("docChecklist").innerHTML = DOCS[activeDocTab].map(d =>
+        `<label class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer text-sm"><input type="checkbox" onchange="updateDocProgress()" class="doc-cb accent-approved w-4 h-4" /><span>${d}</span></label>`
+      ).join("");
+      updateDocProgress();
+    }
+    function updateDocProgress() {
+      const cbs = document.querySelectorAll(".doc-cb");
+      const done = Array.from(cbs).filter(c => c.checked).length;
+      const pct = cbs.length ? Math.round((done / cbs.length) * 100) : 0;
+      document.getElementById("docProgressBar").style.width = pct + "%";
+      document.getElementById("docProgressText").innerText = pct + "% Ready";
+    }
+
+    /* ---------- 9. NEARBY BANKS (Alandi / PCMC / Pune) ---------- */
+    const BANKS = [
+      { name: "State Bank of India (SBI)", area: "Alandi Devachi", dist: "1.2 km", hours: "10:00 AM – 4:00 PM" },
+      { name: "HDFC Bank", area: "Dighi / PCMC", dist: "4.8 km", hours: "9:30 AM – 3:30 PM" },
+      { name: "ICICI Bank", area: "Moshi, PCMC", dist: "5.5 km", hours: "9:30 AM – 4:00 PM" },
+      { name: "Bank of Maharashtra", area: "Alandi Road", dist: "1.6 km", hours: "10:00 AM – 4:00 PM" },
+      { name: "Axis Bank", area: "Vishrantwadi, Pune", dist: "8.2 km", hours: "9:30 AM – 3:30 PM" },
+      { name: "Kotak Mahindra Bank", area: "Pimpri, PCMC", dist: "9.4 km", hours: "9:30 AM – 4:00 PM" }
+    ];
+    function renderBanks() {
+      const q = (document.getElementById("bankSearch")?.value || "").toLowerCase();
+      document.getElementById("bankGrid").innerHTML = BANKS.filter(b => b.name.toLowerCase().includes(q) || b.area.toLowerCase().includes(q)).map(b =>
+        `<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="font-bold text-navy">${b.name}</div>
+          <div class="text-xs text-slate-500 mt-1">${b.area} · ${b.dist}</div>
+          <div class="text-xs text-approved font-semibold mt-2">${b.hours}</div>
+          <a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name + ' ' + b.area)}" class="inline-block mt-3 text-xs font-bold text-electric hover:underline">Get Directions →</a>
+        </div>`
+      ).join("");
+    }
+
+    /* ---------- 10. AI LAB (UNITS 1–4) ---------- */
+    function runSearchDemo(algo) {
+      const traces = {
+        BFS: "BFS Queue Order: Alandi → [Alandi Rd, Dighi] → [Moshi, Vishrantwadi] → Pune Bank Hub (Shortest hops: 2)",
+        DFS: "DFS Stack Order: Alandi → Alandi Rd → Moshi → Pimpri → Pune Bank Hub (Deep branch explored first)",
+        ASTAR: "A* f(n)=g(n)+h(n): Alandi (0+9=9) → Dighi (4+5=9) → Vishrantwadi (7+2=9) → Pune Bank Hub (9+0=9) [Optimal]"
+      };
+      document.getElementById("searchOutput").innerText = traces[algo];
+    }
+    function renderDataTable() {
+      const clean = document.getElementById("cleanToggle")?.checked;
+      const rows = [
+        [28, "salaried", 60000, 760, "Approved"],
+        [34, "self-employed", clean ? "48,000 (imputed)" : "NULL", 710, "Approved"],
+        [24, "salaried", 22000, clean ? "680 (imputed)" : "NULL", "Rejected"]
+      ];
+      document.getElementById("aiDataBody").innerHTML = rows.map(r => `<tr>${r.map(c => `<td class="p-2.5">${c}</td>`).join("")}</tr>`).join("");
+    }
+    let mlChart;
+    function initMlChart() {
+      const ctx = document.getElementById("mlCompareChart");
+      if (mlChart) mlChart.destroy();
+      mlChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Logistic Regression", "KNN (k=5)", "Naive Bayes"],
+          datasets: [
+            { label: "Accuracy %", data: [84, 79, 77], backgroundColor: "#2563EB", borderRadius: 8 },
+            { label: "F1-Score %", data: [82, 76, 75], backgroundColor: "#7C3AED", borderRadius: 8 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    /* ---------- 11. STAFF & COPY ---------- */
+    function renderStaff() {
+      const s = print_session_summary(sessionApps);
+      document.getElementById("staffSummary").innerHTML = `
+        <div class="p-4 rounded-2xl bg-white/10"><span class="text-slate-300 text-xs block">Total Checked</span><strong class="text-2xl">${s.total}</strong></div>
+        <div class="p-4 rounded-2xl bg-emerald-500/20"><span class="text-emerald-200 text-xs block">Eligible</span><strong class="text-2xl">${s.approved}</strong></div>
+        <div class="p-4 rounded-2xl bg-rose-500/20"><span class="text-rose-200 text-xs block">Not Eligible</span><strong class="text-2xl">${s.rejected}</strong></div>`;
+    }
+    function copyCode(id) {
+      const text = document.getElementById(id).innerText;
+      const ta = document.createElement("textarea"); ta.value = text;
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+      document.body.removeChild(ta);
+      showSubtitle("Code copied to clipboard!"); setTimeout(hideSubtitle, 2200);
+    }
+
+    /* ---------- 12. LOANBUDDY CHAT & MIC ---------- */
+    function toggleBuddy() { document.getElementById("buddyPanel").classList.toggle("hidden"); }
+    function addBuddyMsg(txt, who) {
+      const box = document.getElementById("buddyMessages");
+      const d = document.createElement("div");
+      d.className = who === "user"
+        ? "ml-8 bg-electric text-white rounded-2xl p-2.5 text-right"
+        : "mr-4 bg-white border border-purple-100 rounded-2xl p-2.5 text-slate-700";
+      d.innerText = txt; box.appendChild(d); box.scrollTop = box.scrollHeight;
+    }
+    function sendBuddy() {
+      const inp = document.getElementById("buddyInput");
+      const q = inp.value.trim(); if (!q) return;
+      addBuddyMsg(q, "user"); inp.value = "";
+      let ans = "I'm here to help! Try asking about CIBIL score, FOIR limit, EMI calculation, or minimum income.";
+      if (/cibil/i.test(q)) ans = "LoanCheck requires a minimum CIBIL score of 650. 750+ gets 11%, 700–749 gets 13.5%, and 650–699 gets 16%.";
+      else if (/foir/i.test(q)) ans = "FOIR is your total monthly EMIs divided by income. LoanCheck keeps it at or below 50%.";
+      else if (/income/i.test(q)) ans = "The minimum monthly income required is ₹25,000.";
+      addBuddyMsg(ans, "bot"); speakText(ans, "assistant");
+    }
+    function startMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { addBuddyMsg("Voice input is not supported in this browser. Please type your question.", "bot"); return; }
+      const r = new SR(); r.lang = "en-IN";
+      r.onresult = e => { document.getElementById("buddyInput").value = e.results[0][0].transcript; sendBuddy(); };
+      r.start();
+    }
+
+    /* =========================================================
+       14. LOAN DATASET EXPLORER & REAL IN-BROWSER ML ENGINE
+       ========================================================= */
+    const EMBEDDED_CSV = `Loan_ID,ApplicantIncome,CoapplicantIncome,LoanAmount,Loan_Amount_Term,Credit_History,Self_Employed,Property_Area,Loan_Status
+LP001001,5849,0,,360,1,No,Urban,Y
+LP001002,4583,1508,128,360,1,No,Rural,N
+LP001003,3000,0,66,360,1,Yes,Urban,Y
+LP001004,2583,2358,120,360,1,No,Urban,Y
+LP001005,6000,0,141,360,1,No,Urban,Y
+LP001006,5417,4196,267,360,1,Yes,Urban,Y
+LP001007,2333,1516,95,360,1,No,Urban,Y
+LP001008,3036,2504,158,360,0,No,Semiurban,N
+LP001009,4006,1526,168,360,1,No,Urban,Y
+LP001010,12841,10968,349,360,1,No,Semiurban,N
+LP001011,3200,700,70,360,1,No,Urban,Y
+LP001012,2500,1840,109,360,1,No,Urban,Y
+LP001013,3073,8106,200,360,1,No,Urban,Y
+LP001014,1853,2840,114,360,1,No,Rural,N
+LP001015,1299,1086,17,120,1,No,Urban,Y
+LP001016,4950,0,125,360,1,No,Urban,Y
+LP001017,3596,0,100,240,,No,Urban,Y
+LP001018,3510,0,76,360,0,No,Urban,N
+LP001019,4887,0,133,360,1,No,Rural,N
+LP001020,2600,3500,115,360,1,,Urban,Y
+LP001021,7660,0,104,360,0,No,Urban,N
+LP001022,5955,5625,315,360,1,No,Urban,Y
+LP001023,2600,1911,116,360,0,No,Semiurban,N
+LP001024,3365,1917,112,360,0,No,Rural,N
+LP001025,3717,2925,151,360,,No,Semiurban,N
+LP001026,9560,0,191,360,1,Yes,Semiurban,Y
+LP001027,2799,2253,122,360,1,No,Semiurban,Y
+LP001028,4226,1040,110,360,1,No,Urban,Y
+LP001029,1442,0,35,360,1,No,Urban,N
+LP001030,3750,2083,120,360,1,No,Semiurban,Y
+LP001031,4166,3369,201,360,,No,Urban,N
+LP001032,3167,0,74,360,1,No,Urban,N
+LP001033,4692,0,106,360,1,Yes,Rural,N
+LP001034,3500,1667,114,360,1,No,Semiurban,Y
+LP001035,12500,3000,320,360,1,No,Rural,N
+LP001036,2275,2067,100,360,1,No,Urban,Y
+LP001037,1828,1330,100,360,0,No,Urban,N
+LP001038,3667,1459,144,360,1,No,Semiurban,Y
+LP001039,4166,7210,184,360,1,No,Urban,Y
+LP001040,3748,1668,110,360,1,No,Semiurban,Y
+LP001041,3600,0,80,360,1,No,Urban,N
+LP001042,1800,1213,47,360,1,No,Urban,Y
+LP001043,2400,0,75,360,,No,Urban,Y
+LP001044,3941,2336,134,360,1,No,Semiurban,Y
+LP001045,4695,0,96,360,1,Yes,Urban,Y
+LP001046,3410,0,88,360,1,No,Urban,Y
+LP001047,5649,0,44,360,1,No,Urban,Y
+LP001048,5821,0,144,360,1,No,Urban,Y
+LP001049,2645,3440,120,360,0,No,Urban,N
+LP001050,4000,2275,144,360,1,No,Semiurban,Y
+LP001051,1928,1644,100,360,1,No,Semiurban,Y
+LP001052,3086,0,120,360,1,No,Semiurban,Y
+LP001053,4230,0,112,360,1,No,Semiurban,N
+LP001054,4616,0,134,360,1,No,Urban,N
+LP001055,11500,0,286,360,0,Yes,Urban,N
+LP001056,2708,1167,97,360,1,No,Semiurban,Y
+LP001057,2132,1591,96,360,1,No,Semiurban,Y
+LP001058,3366,2200,135,360,1,No,Rural,Y
+LP001059,8080,2250,180,360,1,No,Urban,Y
+LP001060,3357,2859,144,360,1,No,Urban,Y`;
+
+    let datasetRaw = [];
+    let dsSort = { col: null, asc: true };
+    let dsCharts = {};
+    let trainedModels = null;
+    let dsInitialized = false;
+
+    function parseCsv(csvText) {
+      const lines = csvText.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map(h => h.trim());
+      return lines.slice(1).map((line, idx) => {
+        const vals = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (vals[i] !== undefined ? vals[i].trim() : ""); });
+        const numOrNull = v => (v === "" || isNaN(Number(v))) ? null : Number(v);
+        return {
+          Loan_ID: obj.Loan_ID || `ROW-${idx + 1}`,
+          ApplicantIncome: numOrNull(obj.ApplicantIncome),
+          CoapplicantIncome: numOrNull(obj.CoapplicantIncome) ?? 0,
+          LoanAmount: numOrNull(obj.LoanAmount),
+          Loan_Amount_Term: numOrNull(obj.Loan_Amount_Term),
+          Credit_History: numOrNull(obj.Credit_History),
+          Self_Employed: (obj.Self_Employed === "Yes" || obj.Self_Employed === "No") ? obj.Self_Employed : null,
+          Property_Area: ["Urban", "Semiurban", "Rural"].includes(obj.Property_Area) ? obj.Property_Area : null,
+          Loan_Status: (obj.Loan_Status === "Y" || obj.Loan_Status === "N") ? obj.Loan_Status : "Y"
+        };
+      }).filter(r => r.Loan_Status === "Y" || r.Loan_Status === "N");
+    }
+
+    function initDatasetExplorer() {
+      if (!dsInitialized) {
+        datasetRaw = parseCsv(EMBEDDED_CSV);
+        dsInitialized = true;
+      }
+      updateDatasetKPIs();
+      renderDatasetCharts();
+      renderDatasetTable();
+      runFullMlPipeline();
+      runComparisonDemo();
+    }
+
+    function resetToEmbeddedDataset() {
+      datasetRaw = parseCsv(EMBEDDED_CSV);
+      document.getElementById("datasetSourceNotice").innerHTML =
+        `Currently loaded: <strong>Embedded 60-record anonymized/synthetic demonstration CSV subset</strong> matching the Kaggle Loan Prediction schema. Sensitive attributes (Gender, Religion, Caste, PII) are strictly excluded.`;
+      initDatasetExplorer();
+    }
+
+    function handleCsvUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const parsed = parseCsv(String(e.target.result || ""));
+        if (parsed.length < 10) {
+          showSubtitle("Could not parse CSV. Ensure Kaggle Loan Prediction columns exist.");
+          setTimeout(hideSubtitle, 3000);
+          return;
+        }
+        datasetRaw = parsed;
+        document.getElementById("datasetSourceNotice").innerHTML =
+          `Currently loaded: <strong>User-uploaded file "${file.name}" (${parsed.length} records)</strong>. All KPIs, charts, and ML models have been recalculated live in your browser.`;
+        updateDatasetKPIs();
+        renderDatasetCharts();
+        renderDatasetTable();
+        runFullMlPipeline();
+        runComparisonDemo();
+      };
+      reader.readAsText(file);
+    }
+
+    function updateDatasetKPIs() {
+      const total = datasetRaw.length;
+      const app = datasetRaw.filter(r => r.Loan_Status === "Y").length;
+      const rej = total - app;
+      let missing = 0;
+      datasetRaw.forEach(r => {
+        ["ApplicantIncome", "LoanAmount", "Loan_Amount_Term", "Credit_History", "Self_Employed", "Property_Area"].forEach(k => {
+          if (r[k] === null) missing++;
+        });
+      });
+      document.getElementById("dsKpiTotal").innerText = total;
+      document.getElementById("dsKpiApproved").innerText = app;
+      document.getElementById("dsKpiRejected").innerText = rej;
+      document.getElementById("dsKpiAppPct").innerText = total ? ((app / total) * 100).toFixed(1) + "%" : "0%";
+      document.getElementById("dsKpiRejPct").innerText = total ? ((rej / total) * 100).toFixed(1) + "%" : "0%";
+      document.getElementById("dsKpiMissing").innerText = missing;
+    }
+
+    function sortDataset(col) {
+      if (dsSort.col === col) dsSort.asc = !dsSort.asc;
+      else { dsSort.col = col; dsSort.asc = true; }
+      renderDatasetTable();
+    }
+
+    function renderDatasetTable() {
+      const q = (document.getElementById("dsSearchId")?.value || "").toLowerCase();
+      const st = document.getElementById("dsFilterStatus")?.value || "ALL";
+      const emp = document.getElementById("dsFilterEmp")?.value || "ALL";
+      const cr = document.getElementById("dsFilterCredit")?.value || "ALL";
+      const minInc = Number(document.getElementById("dsMinIncome")?.value || 0);
+      const maxLoan = Number(document.getElementById("dsMaxLoan")?.value || 0);
+
+      let rows = datasetRaw.filter(r => {
+        if (q && !r.Loan_ID.toLowerCase().includes(q)) return false;
+        if (st !== "ALL" && r.Loan_Status !== st) return false;
+        if (emp !== "ALL" && r.Self_Employed !== emp) return false;
+        if (cr !== "ALL" && String(r.Credit_History) !== cr) return false;
+        if (minInc > 0 && (r.ApplicantIncome === null || r.ApplicantIncome < minInc)) return false;
+        if (maxLoan > 0 && (r.LoanAmount === null || r.LoanAmount > maxLoan)) return false;
+        return true;
+      });
+
+      if (dsSort.col) {
+        rows.sort((a, b) => {
+          const va = a[dsSort.col] ?? -1, vb = b[dsSort.col] ?? -1;
+          return dsSort.asc ? va - vb : vb - va;
+        });
+      }
+
+      document.getElementById("dsFilterCount").innerText = `Showing ${rows.length} of ${datasetRaw.length} records`;
+      document.getElementById("dsTableBody").innerHTML = rows.slice(0, 120).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono font-semibold">${r.Loan_ID}</td>
+          <td class="p-3">${r.ApplicantIncome !== null ? r.ApplicantIncome.toLocaleString() : '<span class="text-amber-600 font-semibold">NULL</span>'}</td>
+          <td class="p-3">${r.CoapplicantIncome.toLocaleString()}</td>
+          <td class="p-3">${r.LoanAmount !== null ? r.LoanAmount : '<span class="text-amber-600 font-semibold">NULL</span>'}</td>
+          <td class="p-3">${r.Loan_Amount_Term !== null ? r.Loan_Amount_Term : '<span class="text-amber-600">NULL</span>'}</td>
+          <td class="p-3">${r.Credit_History !== null ? r.Credit_History : '<span class="text-amber-600">NULL</span>'}</td>
+          <td class="p-3">${r.Self_Employed === "Yes" ? "Self-Employed" : r.Self_Employed === "No" ? "Salaried" : '<span class="text-amber-600">NULL</span>'}</td>
+          <td class="p-3">${r.Property_Area ?? '<span class="text-amber-600">NULL</span>'}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.Loan_Status === 'Y' ? 'bg-emerald-100 text-approved' : 'bg-rose-100 text-coral'}">${r.Loan_Status === 'Y' ? 'Approved' : 'Rejected'}</span></td>
+        </tr>`).join("");
+    }
+
+    function destroyDsChart(key) { if (dsCharts[key]) dsCharts[key].destroy(); }
+
+    function renderDatasetCharts() {
+      const app = datasetRaw.filter(r => r.Loan_Status === "Y").length;
+      const rej = datasetRaw.length - app;
+
+      // 1. Status Doughnut
+      destroyDsChart("status");
+      dsCharts.status = new Chart(document.getElementById("dsChartStatus"), {
+        type: "doughnut",
+        data: { labels: ["Approved (Y)", "Rejected (N)"], datasets: [{ data: [app, rej], backgroundColor: ["#10B981", "#F43F5E"] }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 2. Income Histogram
+      const incBuckets = [0, 0, 0, 0, 0];
+      datasetRaw.forEach(r => {
+        const v = r.ApplicantIncome;
+        if (v === null) return;
+        if (v < 2500) incBuckets[0]++;
+        else if (v < 4000) incBuckets[1]++;
+        else if (v < 6000) incBuckets[2]++;
+        else if (v < 10000) incBuckets[3]++;
+        else incBuckets[4]++;
+      });
+      destroyDsChart("income");
+      dsCharts.income = new Chart(document.getElementById("dsChartIncome"), {
+        type: "bar",
+        data: { labels: ["<2.5k", "2.5–4k", "4–6k", "6–10k", "10k+"], datasets: [{ label: "Applicants", data: incBuckets, backgroundColor: "#2563EB", borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // 3. Loan Amount Histogram
+      const loanBuckets = [0, 0, 0, 0, 0];
+      datasetRaw.forEach(r => {
+        const v = r.LoanAmount;
+        if (v === null) return;
+        if (v < 80) loanBuckets[0]++;
+        else if (v < 120) loanBuckets[1]++;
+        else if (v < 160) loanBuckets[2]++;
+        else if (v < 220) loanBuckets[3]++;
+        else loanBuckets[4]++;
+      });
+      destroyDsChart("loan");
+      dsCharts.loan = new Chart(document.getElementById("dsChartLoan"), {
+        type: "bar",
+        data: { labels: ["<80k", "80–120k", "120–160k", "160–220k", "220k+"], datasets: [{ label: "Loans", data: loanBuckets, backgroundColor: "#7C3AED", borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // 4. Credit History vs Status
+      const ch = { "1Y": 0, "1N": 0, "0Y": 0, "0N": 0 };
+      datasetRaw.forEach(r => {
+        if (r.Credit_History === 1) ch[r.Loan_Status === "Y" ? "1Y" : "1N"]++;
+        if (r.Credit_History === 0) ch[r.Loan_Status === "Y" ? "0Y" : "0N"]++;
+      });
+      destroyDsChart("credit");
+      dsCharts.credit = new Chart(document.getElementById("dsChartCredit"), {
+        type: "bar",
+        data: {
+          labels: ["Good Credit (1)", "Poor Credit (0)"],
+          datasets: [
+            { label: "Approved", data: [ch["1Y"], ch["0Y"]], backgroundColor: "#10B981", borderRadius: 6 },
+            { label: "Rejected", data: [ch["1N"], ch["0N"]], backgroundColor: "#F43F5E", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 5. Employment vs Status
+      const em = { salY: 0, salN: 0, seY: 0, seN: 0 };
+      datasetRaw.forEach(r => {
+        if (r.Self_Employed === "No") em[r.Loan_Status === "Y" ? "salY" : "salN"]++;
+        if (r.Self_Employed === "Yes") em[r.Loan_Status === "Y" ? "seY" : "seN"]++;
+      });
+      destroyDsChart("emp");
+      dsCharts.emp = new Chart(document.getElementById("dsChartEmp"), {
+        type: "bar",
+        data: {
+          labels: ["Salaried", "Self-Employed"],
+          datasets: [
+            { label: "Approved", data: [em.salY, em.seY], backgroundColor: "#06B6D4", borderRadius: 6 },
+            { label: "Rejected", data: [em.salN, em.seN], backgroundColor: "#F59E0B", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 6. Loan Amount vs Approval Scatter
+      const ptsY = datasetRaw.filter(r => r.Loan_Status === "Y" && r.LoanAmount !== null && r.ApplicantIncome !== null)
+        .map(r => ({ x: r.ApplicantIncome, y: r.LoanAmount }));
+      const ptsN = datasetRaw.filter(r => r.Loan_Status === "N" && r.LoanAmount !== null && r.ApplicantIncome !== null)
+        .map(r => ({ x: r.ApplicantIncome, y: r.LoanAmount }));
+      destroyDsChart("scatter");
+      dsCharts.scatter = new Chart(document.getElementById("dsChartScatter"), {
+        type: "scatter",
+        data: {
+          datasets: [
+            { label: "Approved", data: ptsY, backgroundColor: "#10B981" },
+            { label: "Rejected", data: ptsN, backgroundColor: "#F43F5E" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: "Income" } }, y: { title: { display: true, text: "LoanAmt (k)" } } } }
+      });
+    }
+
+    /* ---------- REAL IN-BROWSER ML ENGINE ---------- */
+    function median(arr) {
+      const s = arr.filter(v => v !== null && !isNaN(v)).sort((a, b) => a - b);
+      if (!s.length) return 0;
+      const m = Math.floor(s.length / 2);
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    }
+    function mode(arr) {
+      const counts = {};
+      arr.filter(v => v !== null).forEach(v => counts[v] = (counts[v] || 0) + 1);
+      return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "No";
+    }
+
+    function preprocessDataset(rows) {
+      const medInc = median(rows.map(r => r.ApplicantIncome));
+      const medLoan = median(rows.map(r => r.LoanAmount));
+      const medTerm = median(rows.map(r => r.Loan_Amount_Term));
+      const modeCr = Number(mode(rows.map(r => r.Credit_History)));
+      const modeEmp = String(mode(rows.map(r => r.Self_Employed)));
+      const modeArea = String(mode(rows.map(r => r.Property_Area)));
+
+      const clean = rows.map(r => {
+        const inc = r.ApplicantIncome ?? medInc;
+        const co = r.CoapplicantIncome ?? 0;
+        const loan = r.LoanAmount ?? medLoan;
+        const term = r.Loan_Amount_Term ?? medTerm;
+        const cr = r.Credit_History ?? modeCr;
+        const emp = r.Self_Employed ?? modeEmp;
+        const area = r.Property_Area ?? modeArea;
+        // 7 non-sensitive features: [inc, co, loan, term, cr, isSelfEmp, areaCode]
+        const areaCode = area === "Urban" ? 2 : area === "Semiurban" ? 1 : 0;
+        return {
+          x: [inc, co, loan, term, cr, emp === "Yes" ? 1 : 0, areaCode],
+          y: r.Loan_Status === "Y" ? 1 : 0
+        };
+      });
+      return { clean, meta: { medInc, medLoan, medTerm, modeCr, modeEmp, modeArea } };
+    }
+
+    function stratifiedSplit(data, trainRatio = 0.75) {
+      const pos = data.filter(d => d.y === 1);
+      const neg = data.filter(d => d.y === 0);
+      const shuffle = a => {
+        const arr = a.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      };
+      const sp = shuffle(pos), sn = shuffle(neg);
+      const pCut = Math.max(1, Math.floor(sp.length * trainRatio));
+      const nCut = Math.max(1, Math.floor(sn.length * trainRatio));
+      return {
+        train: sp.slice(0, pCut).concat(sn.slice(0, nCut)),
+        test: sp.slice(pCut).concat(sn.slice(nCut))
+      };
+    }
+
+    function fitScaler(X) {
+      const cols = X[0].length;
+      const mean = Array(cols).fill(0), std = Array(cols).fill(0);
+      X.forEach(r => r.forEach((v, j) => mean[j] += v));
+      mean.forEach((m, j) => mean[j] = m / X.length);
+      X.forEach(r => r.forEach((v, j) => std[j] += Math.pow(v - mean[j], 2)));
+      std.forEach((s, j) => std[j] = Math.sqrt(s / X.length) || 1);
+      return { mean, std };
+    }
+    function transformScaler(X, sc) {
+      return X.map(r => r.map((v, j) => (v - sc.mean[j]) / sc.std[j]));
+    }
+
+    // Model 1: Logistic Regression (Gradient Descent)
+    function trainLogisticRegression(X, y, lr = 0.15, epochs = 250) {
+      const n = X.length, d = X[0].length;
+      const w = Array(d).fill(0); let b = 0;
+      const sig = z => 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z))));
+      for (let e = 0; e < epochs; e++) {
+        const gw = Array(d).fill(0); let gb = 0;
+        for (let i = 0; i < n; i++) {
+          let z = b; for (let j = 0; j < d; j++) z += w[j] * X[i][j];
+          const err = sig(z) - y[i];
+          for (let j = 0; j < d; j++) gw[j] += err * X[i][j];
+          gb += err;
+        }
+        for (let j = 0; j < d; j++) w[j] -= (lr / n) * gw[j];
+        b -= (lr / n) * gb;
+      }
+      return {
+        predictProba: x => { let z = b; for (let j = 0; j < d; j++) z += w[j] * x[j]; return sig(z); },
+        predict: x => { let z = b; for (let j = 0; j < d; j++) z += w[j] * x[j]; return sig(z) >= 0.5 ? 1 : 0; }
+      };
+    }
+
+    // Model 2: Decision Tree (Gini Impurity, maxDepth=3)
+    function gini(ys) {
+      if (!ys.length) return 0;
+      const p = ys.reduce((a, b) => a + b, 0) / ys.length;
+      return 1 - p * p - (1 - p) * (1 - p);
+    }
+    function buildTree(X, y, depth = 0, maxDepth = 3) {
+      const ones = y.reduce((a, b) => a + b, 0);
+      const prob = y.length ? ones / y.length : 0.5;
+      if (depth >= maxDepth || y.length < 4 || ones === 0 || ones === y.length) {
+        return { leaf: true, prob };
+      }
+      let best = { gain: 0, feat: 0, thresh: 0, left: [], right: [] };
+      const parentGini = gini(y);
+      const d = X[0].length;
+      for (let f = 0; f < d; f++) {
+        const vals = [...new Set(X.map(r => r[f]))].sort((a, b) => a - b);
+        for (let k = 0; k < vals.length - 1; k++) {
+          const t = (vals[k] + vals[k + 1]) / 2;
+          const lIdx = [], rIdx = [];
+          for (let i = 0; i < X.length; i++) (X[i][f] <= t ? lIdx : rIdx).push(i);
+          if (!lIdx.length || !rIdx.length) continue;
+          const ly = lIdx.map(i => y[i]), ry = rIdx.map(i => y[i]);
+          const gain = parentGini - (ly.length / y.length) * gini(ly) - (ry.length / y.length) * gini(ry);
+          if (gain > best.gain) best = { gain, feat: f, thresh: t, lIdx, rIdx };
+        }
+      }
+      if (best.gain <= 1e-6) return { leaf: true, prob };
+      return {
+        leaf: false, feat: best.feat, thresh: best.thresh,
+        left: buildTree(best.lIdx.map(i => X[i]), best.lIdx.map(i => y[i]), depth + 1, maxDepth),
+        right: buildTree(best.rIdx.map(i => X[i]), best.rIdx.map(i => y[i]), depth + 1, maxDepth)
+      };
+    }
+    function predictTreeProb(node, x) {
+      if (node.leaf) return node.prob;
+      return x[node.feat] <= node.thresh ? predictTreeProb(node.left, x) : predictTreeProb(node.right, x);
+    }
+
+    // Model 3: Random Forest (n=7 bagged trees)
+    function trainRandomForest(X, y, nTrees = 7) {
+      const trees = [];
+      for (let t = 0; t < nTrees; t++) {
+        const bx = [], by = [];
+        for (let i = 0; i < X.length; i++) {
+          const idx = Math.floor(Math.random() * X.length);
+          bx.push(X[idx]); by.push(y[idx]);
+        }
+        trees.push(buildTree(bx, by, 0, 3));
+      }
+      return {
+        predictProba: x => trees.reduce((s, tr) => s + predictTreeProb(tr, x), 0) / trees.length,
+        predict: x => (trees.reduce((s, tr) => s + predictTreeProb(tr, x), 0) / trees.length) >= 0.5 ? 1 : 0
+      };
+    }
+
+    // Model 4: KNN (k=5, Euclidean distance)
+    function trainKnn(X, y, k = 5) {
+      return {
+        predictProba: x => {
+          const dists = X.map((row, i) => {
+            let s = 0; for (let j = 0; j < x.length; j++) s += Math.pow(row[j] - x[j], 2);
+            return { d: Math.sqrt(s), y: y[i] };
+          }).sort((a, b) => a.d - b.d).slice(0, Math.min(k, X.length));
+          return dists.reduce((s, o) => s + o.y, 0) / dists.length;
+        },
+        predict: x => {
+          const dists = X.map((row, i) => {
+            let s = 0; for (let j = 0; j < x.length; j++) s += Math.pow(row[j] - x[j], 2);
+            return { d: Math.sqrt(s), y: y[i] };
+          }).sort((a, b) => a.d - b.d).slice(0, Math.min(k, X.length));
+          return (dists.reduce((s, o) => s + o.y, 0) / dists.length) >= 0.5 ? 1 : 0;
+        }
+      };
+    }
+
+    function evaluateModel(model, XTest, yTest) {
+      let tp = 0, fp = 0, fn = 0, tn = 0;
+      XTest.forEach((x, i) => {
+        const pred = model.predict(x), actual = yTest[i];
+        if (pred === 1 && actual === 1) tp++;
+        else if (pred === 1 && actual === 0) fp++;
+        else if (pred === 0 && actual === 1) fn++;
+        else tn++;
+      });
+      const acc = (tp + tn) / Math.max(1, yTest.length);
+      const prec = tp / Math.max(1, tp + fp);
+      const rec = tp / Math.max(1, tp + fn);
+      const f1 = (prec + rec) > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+      return { acc, prec, rec, f1, tp, fp, fn, tn };
+    }
+
+    function runFullMlPipeline() {
+      const { clean, meta } = preprocessDataset(datasetRaw);
+      const { train, test } = stratifiedSplit(clean, 0.75);
+      const XTrainRaw = train.map(d => d.x), yTrain = train.map(d => d.y);
+      const XTestRaw = test.map(d => d.x), yTest = test.map(d => d.y);
+
+      const scaler = fitScaler(XTrainRaw);
+      const XTrainS = transformScaler(XTrainRaw, scaler);
+      const XTestS = transformScaler(XTestRaw, scaler);
+
+      const lr = trainLogisticRegression(XTrainS, yTrain);
+      const dtTree = buildTree(XTrainRaw, yTrain, 0, 3);
+      const dt = { predictProba: x => predictTreeProb(dtTree, x), predict: x => predictTreeProb(dtTree, x) >= 0.5 ? 1 : 0 };
+      const rf = trainRandomForest(XTrainRaw, yTrain, 7);
+      const knn = trainKnn(XTrainS, yTrain, 5);
+
+      const results = [
+        { name: "Logistic Regression", m: evaluateModel(lr, XTestS, yTest), desc: "Draws a smooth linear boundary and outputs calibrated probabilities using gradient descent." },
+        { name: "Decision Tree (Gini)", m: evaluateModel(dt, XTestRaw, yTest), desc: "Splits applicants into simple yes/no branches (like credit history and income) up to depth 3." },
+        { name: "Random Forest (7 Trees)", m: evaluateModel(rf, XTestRaw, yTest), desc: "Combines 7 bagged decision trees by majority vote to reduce overfitting and improve stability." },
+        { name: "KNN (k=5, Euclidean)", m: evaluateModel(knn, XTestS, yTest), desc: "Checks the 5 most similar historical applicants in standardized feature space and averages their outcomes." }
+      ];
+
+      trainedModels = { lr, rf, scaler, meta };
+
+      document.getElementById("mlSplitInfo").innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Training Set (75%)</span><strong class="text-navy">${train.length} records</strong></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Testing Set (25%)</span><strong class="text-navy">${test.length} records</strong></div>
+        <div class="p-3 rounded-xl bg-purple-50 border border-purple-100"><span class="text-slate-500 block">Imputation (Median/Mode)</span><strong class="text-ai">Inc:${Math.round(meta.medInc)} · Loan:${Math.round(meta.medLoan)}k</strong></div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span class="text-slate-500 block">Data Leakage Check</span><strong class="text-approved">Scaler fit on Train only</strong></div>`;
+
+      destroyDsChart("mlLab");
+      dsCharts.mlLab = new Chart(document.getElementById("mlLabCompareChart"), {
+        type: "bar",
+        data: {
+          labels: results.map(r => r.name),
+          datasets: [
+            { label: "Accuracy %", data: results.map(r => +(r.m.acc * 100).toFixed(1)), backgroundColor: "#2563EB", borderRadius: 6 },
+            { label: "Precision %", data: results.map(r => +(r.m.prec * 100).toFixed(1)), backgroundColor: "#06B6D4", borderRadius: 6 },
+            { label: "Recall %", data: results.map(r => +(r.m.rec * 100).toFixed(1)), backgroundColor: "#10B981", borderRadius: 6 },
+            { label: "F1-Score %", data: results.map(r => +(r.m.f1 * 100).toFixed(1)), backgroundColor: "#7C3AED", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+      });
+
+      document.getElementById("mlModelCards").innerHTML = results.map(r => `
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-navy">${r.name}</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-electric text-xs font-bold">Acc: ${(r.m.acc*100).toFixed(1)}%</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${r.desc}</p>
+          <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+            <div class="p-2 rounded-lg bg-white border border-slate-200"><span class="text-slate-400 block">Precision</span><strong>${(r.m.prec*100).toFixed(1)}%</strong></div>
+            <div class="p-2 rounded-lg bg-white border border-slate-200"><span class="text-slate-400 block">Recall</span><strong>${(r.m.rec*100).toFixed(1)}%</strong></div>
+            <div class="p-2 rounded-lg bg-white border border-slate-200"><span class="text-slate-400 block">F1-Score</span><strong>${(r.m.f1*100).toFixed(1)}%</strong></div>
+          </div>
+          <div class="text-[11px]">
+            <div class="font-semibold text-slate-500 mb-1">Confusion Matrix (Test Set)</div>
+            <div class="grid grid-cols-2 gap-1.5 text-center font-mono">
+              <div class="p-1.5 rounded bg-emerald-100 text-emerald-900">TP: ${r.m.tp}</div>
+              <div class="p-1.5 rounded bg-rose-100 text-rose-900">FP: ${r.m.fp}</div>
+              <div class="p-1.5 rounded bg-amber-100 text-amber-900">FN: ${r.m.fn}</div>
+              <div class="p-1.5 rounded bg-blue-100 text-blue-900">TN: ${r.m.tn}</div>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    function runComparisonDemo() {
+      if (!trainedModels) runFullMlPipeline();
+      const age = Number(document.getElementById("demoAge").value);
+      const emp = document.getElementById("demoEmp").value;
+      const inc = Number(document.getElementById("demoIncome").value);
+      const cibil = Number(document.getElementById("demoCibil").value);
+      const exEmi = Number(document.getElementById("demoExistingEmi").value);
+      const loan = Number(document.getElementById("demoLoan").value);
+      const tenure = Number(document.getElementById("demoTenure").value);
+      const area = document.getElementById("demoArea").value;
+
+      // System 1: Exact loancheck.py rule engine
+      const ruleRes = check_eligibility(build_customer("Demo", age, emp, inc, cibil, exEmi, loan, tenure));
+
+      // System 2: Experimental ML Prediction (map INR monthly income/loan to Kaggle dataset scale)
+      const creditHist = cibil >= 650 ? 1 : 0;
+      const areaCode = area === "Urban" ? 2 : area === "Semiurban" ? 1 : 0;
+      const xRaw = [inc / 12, 0, loan / 4000, tenure * 6, creditHist, emp === "self-employed" ? 1 : 0, areaCode];
+      const xScaled = transformScaler([xRaw], trainedModels.scaler)[0];
+      const lrProb = trainedModels.lr.predictProba(xScaled);
+      const rfProb = trainedModels.rf.predictProba(xRaw);
+      const avgProb = (lrProb + rfProb) / 2;
+      const mlApproved = avgProb >= 0.5;
+
+      const factors = [];
+      factors.push(creditHist === 1 ? "Good credit history (CIBIL ≥ 650)" : "Low credit history (CIBIL < 650)");
+      factors.push(inc >= 25000 ? "Monthly income meets baseline" : "Lower monthly income");
+      factors.push(`Property area: ${area}`);
+
+      document.getElementById("demoComparisonOutput").innerHTML = `
+        <div class="p-5 rounded-2xl border-2 ${ruleRes.eligible ? 'border-emerald-200 bg-emerald-50/60' : 'border-rose-200 bg-rose-50/60'} space-y-2">
+          <div class="text-[11px] font-bold uppercase text-slate-600">System 1 · Rule-Based Engine (loancheck.py)</div>
+          <div class="font-display text-xl font-extrabold ${ruleRes.eligible ? 'text-approved' : 'text-coral'}">
+            ${ruleRes.eligible ? 'ELIGIBLE (PASS)' : 'NOT ELIGIBLE (FAIL)'}
+          </div>
+          <div class="text-xs text-slate-700">
+            EMI: <strong>${format_rupees(ruleRes.emi)}</strong> · FOIR: <strong>${ruleRes.foir.toFixed(1)}%</strong> · Rate: <strong>${ruleRes.rate}%</strong>
+          </div>
+          <p class="text-xs text-slate-600">${ruleRes.eligible ? "All deterministic LoanCheck rules passed." : ruleRes.reasons.join(" ")}</p>
+        </div>
+
+        <div class="p-5 rounded-2xl border-2 ${mlApproved ? 'border-purple-200 bg-purple-50/60' : 'border-amber-200 bg-amber-50/60'} space-y-2">
+          <div class="text-[11px] font-bold uppercase text-ai">System 2 · Experimental ML Prediction (Not Bank Decision)</div>
+          <div class="font-display text-xl font-extrabold ${mlApproved ? 'text-ai' : 'text-amber-700'}">
+            ${mlApproved ? 'Likely Approval' : 'Likely Rejection'} (${(avgProb * 100).toFixed(1)}%)
+          </div>
+          <div class="text-xs text-slate-700">
+            Logistic Reg: <strong>${(lrProb * 100).toFixed(1)}%</strong> · Random Forest: <strong>${(rfProb * 100).toFixed(1)}%</strong>
+          </div>
+          <p class="text-xs text-slate-600">Main factors: ${factors.join(" · ")}.</p>
+        </div>`;
+
+      const callout = document.getElementById("demoDisagreementCallout");
+      if (ruleRes.eligible !== mlApproved) {
+        callout.classList.remove("hidden");
+        callout.innerHTML = `<strong>Why do the two systems differ?</strong> Your exact <code>loancheck.py</code> rule engine uses strict predefined thresholds (age 21–60, income ≥ ₹25,000, CIBIL ≥ 650, FOIR ≤ 50%), whereas the experimental ML model learns statistical patterns from historical dataset records. Always treat rule-based checks and ML outputs separately.`;
+      } else {
+        callout.classList.add("hidden");
+      }
+    }
+
+    /* ---------- 13. INIT ---------- */
+    ["click", "touchstart", "keydown"].forEach(evt =>
+      document.addEventListener(evt, () => {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+        document.getElementById("autoVoiceBadge")?.classList.add("hidden");
+        if (pendingWelcome && voiceSettings.welcome && !voiceSettings.muted) {
+          pendingWelcome = false;
+          speakGuide("A", "welcome", true);
+        }
+      }, { once: true, passive: true })
+    );
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && voiceSettings.auto && !voiceSettings.muted) {
+        speakGuide("R", "assistant", true);
+      }
+    });
+    window.addEventListener("load", () => {
+      lucide.createIcons();
+      syncVoiceUI();
+      navigate("home");
+      if (voiceSettings.welcome && !voiceSettings.muted) {
+        document.getElementById("welcomeOverlay").classList.remove("hidden");
+        pendingWelcome = true;
+        speakGuide("A", "welcome", true);
+      }
+    });
+  </script>
+</body>
+</html>
